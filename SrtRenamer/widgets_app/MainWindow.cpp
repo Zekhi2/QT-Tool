@@ -191,11 +191,17 @@ void MainWindow::onRemoveDirectories() {
     for (QListWidgetItem *item : selected) {
         delete m_dirList->takeItem(m_dirList->row(item));
     }
+    if (m_dirList->count() == 0 && m_fileTable->rowCount() > 0) {
+        m_fileTable->setRowCount(0);
+        statusBar()->showMessage(QStringLiteral("已清空"));
+    }
     updateActionState();
 }
 
 void MainWindow::onClearDirectories() {
     m_dirList->clear();
+    m_fileTable->setRowCount(0);
+    statusBar()->showMessage(QStringLiteral("已清空"));
     updateActionState();
 }
 

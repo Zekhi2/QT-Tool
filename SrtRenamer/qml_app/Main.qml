@@ -18,13 +18,13 @@ ApplicationWindow {
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinimizeButtonHint | Qt.WindowMaximizeButtonHint
 
     property bool darkMode: false
-    readonly property color canvasColor: darkMode ? "#111318" : "#F3F5FA"
+    readonly property color canvasColor: darkMode ? "#111318" : "#E9EDF5"
     readonly property color cardColor: darkMode ? "#1B1E26" : "#FFFFFF"
-    readonly property color tonalColor: darkMode ? "#252A36" : "#E8EDF7"
-    readonly property color outlineColor: darkMode ? "#2D3342" : "#DCE2EE"
-    readonly property color mutedTextColor: darkMode ? "#9AA3B5" : "#5F6B7E"
-    readonly property color primaryTextColor: darkMode ? "#E6EAF2" : "#1A1E29"
-    readonly property color hoverOverlayColor: darkMode ? "#262B38" : "#E6ECF7"
+    readonly property color tonalColor: darkMode ? "#252A36" : "#DCE3F2"
+    readonly property color outlineColor: darkMode ? "#2D3342" : "#C2CBD9"
+    readonly property color mutedTextColor: darkMode ? "#9AA3B5" : "#454E5F"
+    readonly property color primaryTextColor: darkMode ? "#E6EAF2" : "#111318"
+    readonly property color hoverOverlayColor: darkMode ? "#262B38" : "#DDE5F4"
 
     color: canvasColor
     font.family: "Noto Sans SC"
@@ -231,89 +231,13 @@ ApplicationWindow {
                             onClicked: controller.invertVisible()
                         }
 
-                        // M3 Search Bar（自定义极速聚焦/失焦过渡，避免 Material 默认 300ms 浮动标签慢动画）
-                        Rectangle {
-                            id: searchBox
+                        TextField {
                             Layout.fillWidth: true
-                            implicitHeight: 38
-                            radius: 19
-                            color: filterInput.activeFocus ? window.cardColor : window.tonalColor
-                            border.width: filterInput.activeFocus ? 2 : 1
-                            border.color: filterInput.activeFocus ? Material.accentColor : window.outlineColor
-
-                            Behavior on color { ColorAnimation { duration: 60 } }
-                            Behavior on border.color { ColorAnimation { duration: 60 } }
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 14
-                                anchors.rightMargin: 6
-                                spacing: 6
-
-                                Item {
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-
-                                    Label {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        anchors.left: parent.left
-                                        anchors.right: parent.right
-                                        text: "筛选文件名或目录..."
-                                        color: window.mutedTextColor
-                                        font.pixelSize: 13
-                                        elide: Text.ElideRight
-                                        visible: filterInput.text.length === 0
-                                    }
-
-                                    TextInput {
-                                        id: filterInput
-                                        anchors.fill: parent
-                                        verticalAlignment: TextInput.AlignVCenter
-                                        color: window.primaryTextColor
-                                        selectionColor: Material.accentColor
-                                        selectedTextColor: "#FFFFFF"
-                                        font.family: window.font.family
-                                        font.pixelSize: 13
-                                        clip: true
-                                        selectByMouse: true
-                                        text: controller.filterText
-                                        onTextEdited: controller.filterText = text
-                                        Keys.onEscapePressed: {
-                                            if (text.length > 0) {
-                                                text = ""
-                                                controller.filterText = ""
-                                            } else {
-                                                focus = false
-                                            }
-                                        }
-                                    }
-                                }
-
-                                AbstractButton {
-                                    id: clearFilterBtn
-                                    visible: filterInput.text.length > 0
-                                    implicitWidth: 26
-                                    implicitHeight: 26
-                                    hoverEnabled: true
-                                    onClicked: {
-                                        filterInput.text = ""
-                                        controller.filterText = ""
-                                        filterInput.forceActiveFocus()
-                                    }
-                                    background: Rectangle {
-                                        radius: 13
-                                        color: clearFilterBtn.hovered ? window.hoverOverlayColor : "transparent"
-                                        Behavior on color { ColorAnimation { duration: 45 } }
-                                    }
-                                    contentItem: Label {
-                                        text: "✕"
-                                        font.pixelSize: 11
-                                        color: window.mutedTextColor
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                }
-                            }
+                            placeholderText: "筛选文件名或目录..."
+                            Material.containerStyle: Material.Outlined
+                            Material.roundedScale: Material.SmallScale
+                            text: controller.filterText
+                            onTextEdited: controller.filterText = text
                         }
                     }
 
@@ -347,7 +271,7 @@ ApplicationWindow {
                                 radius: 12
                                 color: rowDelegate.hovered
                                        ? window.hoverOverlayColor
-                                       : (rowDelegate.isChecked ? Qt.alpha(Material.accentColor, window.darkMode ? 0.12 : 0.06) : "transparent")
+                                       : (rowDelegate.isChecked ? Qt.alpha(Material.accentColor, window.darkMode ? 0.14 : 0.10) : "transparent")
                             }
 
                             contentItem: RowLayout {

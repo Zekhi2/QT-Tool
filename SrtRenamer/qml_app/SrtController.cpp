@@ -208,14 +208,28 @@ void SrtController::removeDirectoryAt(int index) {
     }
     m_directories.removeAt(index);
     emit directoriesChanged();
+    if (m_directories.isEmpty() && m_sourceModel.rowCount() > 0) {
+        m_sourceModel.setEntries({});
+        emit countsChanged();
+        setStatusMessage(QStringLiteral("已清空"));
+    }
 }
 
 void SrtController::clearDirectories() {
-    if (m_directories.isEmpty()) {
+    const bool hadDirs = !m_directories.isEmpty();
+    const bool hadFiles = m_sourceModel.rowCount() > 0;
+    if (!hadDirs && !hadFiles) {
         return;
     }
-    m_directories.clear();
-    emit directoriesChanged();
+    if (hadDirs) {
+        m_directories.clear();
+        emit directoriesChanged();
+    }
+    if (hadFiles) {
+        m_sourceModel.setEntries({});
+        emit countsChanged();
+    }
+    setStatusMessage(QStringLiteral("已清空"));
 }
 
 void SrtController::scan() {

@@ -75,13 +75,17 @@ Rectangle {
 
         Item { Layout.fillWidth: true }
 
-        // 深浅色切换按钮（Material 胶囊）
+        // 深浅色切换（仅保留图标）
         AbstractButton {
             id: themeBtn
+            implicitWidth: 36
             implicitHeight: 32
-            implicitWidth: themeRow.implicitWidth + 20
             hoverEnabled: true
             onClicked: bar.toggleDarkMode()
+
+            ToolTip.visible: hovered
+            ToolTip.delay: 400
+            ToolTip.text: bar.darkMode ? "切换浅色" : "切换深色"
 
             background: Rectangle {
                 radius: 16
@@ -89,20 +93,12 @@ Rectangle {
                 Behavior on color { ColorAnimation { duration: 45 } }
             }
 
-            contentItem: RowLayout {
-                id: themeRow
-                anchors.centerIn: parent
-                spacing: 6
-                Label {
-                    text: bar.darkMode ? "☀" : "☾"
-                    font.pixelSize: 13
-                    color: bar.textColor
-                }
-                Label {
-                    text: bar.darkMode ? "浅色" : "深色"
-                    font.pixelSize: 12
-                    color: bar.textColor
-                }
+            contentItem: Label {
+                text: bar.darkMode ? "☀" : "☾"
+                font.pixelSize: 15
+                color: bar.textColor
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
         }
 

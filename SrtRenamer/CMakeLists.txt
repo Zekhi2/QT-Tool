@@ -34,6 +34,9 @@ qt_add_executable(SrtRenamerQml
 set_source_files_properties(qml_app/Main.qml PROPERTIES
     QT_RESOURCE_ALIAS Main.qml
 )
+set_source_files_properties(qml_app/components/AppTitleBar.qml PROPERTIES
+    QT_RESOURCE_ALIAS AppTitleBar.qml
+)
 qt_add_qml_module(SrtRenamerQml
     URI SrtRenamerQml
     VERSION 1.0
@@ -42,6 +45,7 @@ qt_add_qml_module(SrtRenamerQml
         qml_app/SrtController.cpp
     QML_FILES
         qml_app/Main.qml
+        qml_app/components/AppTitleBar.qml
 )
 target_include_directories(SrtRenamerQml PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/qml_app

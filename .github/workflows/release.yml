@@ -39,13 +39,13 @@ jobs:
           cmake -S . -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_CXX_COMPILER=cl.exe `
-            -DCMAKE_PREFIX_PATH="$env:Qt6_DIR"
+            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
           cmake --build build
 
       - name: Run Unit Tests
         shell: pwsh
         run: |
-          $env:PATH = "$env:Qt6_DIR\bin;$env:PATH"
+          $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
           ctest --test-dir build --output-on-failure
 
       - name: Package EXE-Only & Full Qt Runtime Bundles
@@ -60,8 +60,8 @@ jobs:
 
           # 2) 含完整 Qt 运行时版（解压即用）
           cmake --install build --prefix out/full
-          & "$env:Qt6_DIR\bin\windeployqt.exe" --release --no-translations --no-opengl-sw --no-system-d3d-compiler "out/full/SrtRenamer.exe"
-          & "$env:Qt6_DIR\bin\windeployqt.exe" --release --qmldir "SrtRenamer/qml_app" --no-translations --no-opengl-sw --no-system-d3d-compiler "out/full/SrtRenamerQml.exe"
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --no-translations --no-opengl-sw --no-system-d3d-compiler "out/full/SrtRenamer.exe"
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --qmldir "SrtRenamer/qml_app" --no-translations --no-opengl-sw --no-system-d3d-compiler "out/full/SrtRenamerQml.exe"
           Compress-Archive -Path out/full/* -DestinationPath "out/artifacts/SrtRenamer-$tag-win64-full.zip"
 
       - name: Upload Workflow Artifacts

@@ -18,6 +18,8 @@ out/
 *.exp
 
 # Qt Creator / VS / CMake 本地配置
+.qtcreator/
+**/.qtcreator/
 CMakeLists.txt.user*
 *.user
 .qtc_clangd/

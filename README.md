@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-- `SrtRenamer/`：C++17 + Qt 6 批量 `.srt` 重命名为 `.txt` 工具（包含共享核心 `srt_core`、Widgets 版 `SrtRenamer`、QML Material 3 版 `SrtRenamerQml` 及单元测试）
+- `SrtRenamer/`：C++17 + Qt 6 批量 `.srt` 重命名为 `.txt` 工具（`core/` 共享核心、`widgets_app/` Widgets 版、`qml_app/` QML Material 3 版、`tests/` 单元测试）
 - `BiliSubtitleDownloader/`：B 站单视频 / 合集 / 视频列表字幕与音频条件下载脚本（优先级：`原文 > 中文 > 英文 > 日文 > 音频`）
 - `scripts/release_local.ps1`：本地一键构建、单测、导出 `.exe` 到仓库外目录并清理构建缓存
 - `.github/workflows/release.yml`：推 `v*` 标签自动在 GitHub Actions 编译并发布 Release（同时产出纯 EXE 包与含完整 Qt 运行时包）

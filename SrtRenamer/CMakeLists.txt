@@ -11,18 +11,18 @@ qt_standard_project_setup(REQUIRES 6.5)
 
 # 共享核心业务层（不依赖任何 GUI 框架）
 add_library(srt_core STATIC
-    src/SrtService.h
-    src/SrtService.cpp
+    core/SrtService.h
+    core/SrtService.cpp
 )
 target_link_libraries(srt_core PUBLIC Qt6::Core)
-target_include_directories(srt_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(srt_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
 
 # 目标 1：Qt Widgets 版
 qt_add_executable(SrtRenamer
     WIN32
-    src/main.cpp
-    src/MainWindow.h
-    src/MainWindow.cpp
+    widgets_app/main.cpp
+    widgets_app/MainWindow.h
+    widgets_app/MainWindow.cpp
 )
 target_link_libraries(SrtRenamer PRIVATE srt_core Qt6::Widgets)
 

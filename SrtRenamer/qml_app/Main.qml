@@ -27,6 +27,8 @@ ApplicationWindow {
     readonly property color hoverOverlayColor: darkMode ? "#262B38" : "#E6ECF7"
 
     color: canvasColor
+    font.family: "Noto Sans SC"
+    font.pixelSize: 14
 
     Material.theme: darkMode ? Material.Dark : Material.Light
     Material.accent: Material.Indigo
@@ -51,6 +53,13 @@ ApplicationWindow {
         anchors.centerIn: parent
         Material.roundedScale: Material.LargeScale
         standardButtons: Dialog.Yes | Dialog.No
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 90; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: 100; easing.type: Easing.OutCubic }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 80; easing.type: Easing.InCubic }
+        }
         Label {
             text: "将已勾选的 " + controller.checkedCount + " 个 .srt 文件原地重命名为 .txt？"
         }
@@ -139,6 +148,7 @@ ApplicationWindow {
                         Layout.preferredHeight: Math.min(contentHeight, 120)
                         visible: controller.directories.length > 0
                         clip: true
+                        boundsBehavior: Flickable.StopAtBounds
                         spacing: 6
                         model: controller.directories
 
@@ -236,6 +246,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
+                        boundsBehavior: Flickable.StopAtBounds
                         spacing: 4
                         model: controller.fileModel
 
@@ -261,7 +272,6 @@ ApplicationWindow {
                                 color: rowDelegate.hovered
                                        ? window.hoverOverlayColor
                                        : (rowDelegate.isChecked ? Qt.alpha(Material.accentColor, window.darkMode ? 0.12 : 0.06) : "transparent")
-                                Behavior on color { ColorAnimation { duration: 110 } }
                             }
 
                             contentItem: RowLayout {

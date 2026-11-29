@@ -10,9 +10,15 @@ int main(int argc, char *argv[]) {
     app.setApplicationName(QStringLiteral("SrtRenamerQml"));
     app.setOrganizationName(QStringLiteral("LocalTools"));
 
-    QFont appFont;
+    // Material 主题内部默认请求 "Roboto"（纯西文字体），
+    // 为其注册中文回退，避免 Windows DirectWrite 回落到宋体 (SimSun)。
+    QFont::insertSubstitutions(QStringLiteral("Roboto"), {
+        QStringLiteral("Noto Sans SC"),
+        QStringLiteral("Microsoft YaHei UI"),
+    });
+
+    QFont appFont(QStringLiteral("Noto Sans SC"));
     appFont.setFamilies({
-        QStringLiteral("Roboto"),
         QStringLiteral("Noto Sans SC"),
         QStringLiteral("Microsoft YaHei UI"),
     });

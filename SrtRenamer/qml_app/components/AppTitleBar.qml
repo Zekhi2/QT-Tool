@@ -86,7 +86,7 @@ Rectangle {
             background: Rectangle {
                 radius: 16
                 color: themeBtn.hovered ? bar.hoverColor : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: 45 } }
             }
 
             contentItem: RowLayout {
@@ -124,7 +124,7 @@ Rectangle {
             background: Rectangle {
                 radius: 16
                 color: minBtn.hovered ? bar.hoverColor : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: 45 } }
             }
             contentItem: Label {
                 text: "─"
@@ -151,7 +151,7 @@ Rectangle {
             background: Rectangle {
                 radius: 16
                 color: maxBtn.hovered ? bar.hoverColor : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: 45 } }
             }
             contentItem: Label {
                 text: bar.targetWindow.visibility === Window.Maximized ? "❐" : "□"
@@ -172,7 +172,7 @@ Rectangle {
             background: Rectangle {
                 radius: 16
                 color: closeBtn.hovered ? "#D93025" : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: 45 } }
             }
             contentItem: Label {
                 text: "✕"

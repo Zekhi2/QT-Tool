@@ -29,7 +29,9 @@ jobs:
           target: desktop
           arch: win64_msvc2022_64
           modules: qtshadertools
+          cache: true
           install-deps: false
+          aqtsource: "git+https://github.com/miurahr/aqtinstall.git"
 
       - name: Configure & Build (Release)
         shell: pwsh

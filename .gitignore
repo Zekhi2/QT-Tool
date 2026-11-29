@@ -1,0 +1,35 @@
+# 构建与发布产物
+build/
+**/build/
+dist/
+**/dist/
+dist_qml/
+**/dist_qml/
+out/
+**/out/
+
+# 编译出的二进制与调试符号
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+*.exp
+
+# Qt Creator / VS / CMake 本地配置
+CMakeLists.txt.user*
+*.user
+.qtc_clangd/
+.vs/
+.vscode/
+.cache/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.venv/
+
+# 系统文件
+Thumbs.db
+.DS_Store

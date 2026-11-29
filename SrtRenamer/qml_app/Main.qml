@@ -231,13 +231,89 @@ ApplicationWindow {
                             onClicked: controller.invertVisible()
                         }
 
-                        TextField {
+                        // M3 Search Bar（自定义极速聚焦/失焦过渡，避免 Material 默认 300ms 浮动标签慢动画）
+                        Rectangle {
+                            id: searchBox
                             Layout.fillWidth: true
-                            placeholderText: "筛选文件名或目录..."
-                            Material.containerStyle: Material.Outlined
-                            Material.roundedScale: Material.SmallScale
-                            text: controller.filterText
-                            onTextEdited: controller.filterText = text
+                            implicitHeight: 38
+                            radius: 19
+                            color: filterInput.activeFocus ? window.cardColor : window.tonalColor
+                            border.width: filterInput.activeFocus ? 2 : 1
+                            border.color: filterInput.activeFocus ? Material.accentColor : window.outlineColor
+
+                            Behavior on color { ColorAnimation { duration: 60 } }
+                            Behavior on border.color { ColorAnimation { duration: 60 } }
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 14
+                                anchors.rightMargin: 6
+                                spacing: 6
+
+                                Item {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+
+                                    Label {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        text: "筛选文件名或目录..."
+                                        color: window.mutedTextColor
+                                        font.pixelSize: 13
+                                        elide: Text.ElideRight
+                                        visible: filterInput.text.length === 0
+                                    }
+
+                                    TextInput {
+                                        id: filterInput
+                                        anchors.fill: parent
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        color: window.primaryTextColor
+                                        selectionColor: Material.accentColor
+                                        selectedTextColor: "#FFFFFF"
+                                        font.family: window.font.family
+                                        font.pixelSize: 13
+                                        clip: true
+                                        selectByMouse: true
+                                        text: controller.filterText
+                                        onTextEdited: controller.filterText = text
+                                        Keys.onEscapePressed: {
+                                            if (text.length > 0) {
+                                                text = ""
+                                                controller.filterText = ""
+                                            } else {
+                                                focus = false
+                                            }
+                                        }
+                                    }
+                                }
+
+                                AbstractButton {
+                                    id: clearFilterBtn
+                                    visible: filterInput.text.length > 0
+                                    implicitWidth: 26
+                                    implicitHeight: 26
+                                    hoverEnabled: true
+                                    onClicked: {
+                                        filterInput.text = ""
+                                        controller.filterText = ""
+                                        filterInput.forceActiveFocus()
+                                    }
+                                    background: Rectangle {
+                                        radius: 13
+                                        color: clearFilterBtn.hovered ? window.hoverOverlayColor : "transparent"
+                                        Behavior on color { ColorAnimation { duration: 45 } }
+                                    }
+                                    contentItem: Label {
+                                        text: "✕"
+                                        font.pixelSize: 11
+                                        color: window.mutedTextColor
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
                         }
                     }
 

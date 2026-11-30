@@ -4,12 +4,12 @@
 
 ## 目录结构
 
-- `tactile_quick/`：个人轻量 QML 组件库（URI `TactileQuick`，Qt 6.5 兼容、零 Shader、支持 `QT_QUICK_BACKEND=software`，内建 `TqTheme` / `TqUiProfile` / `TqLayerStack` / `TqToastHost` 及可隔离桌面外壳）
+- `tactile_quick/`：个人轻量 QML 组件库（URI `TactileQuick`，41 个 Qt 6.5+ 兼容、零 Shader 组件，支持 `QT_QUICK_BACKEND=software`；含独立展示台 `tactile_quick/gallery/` `TactileQuickGallery`）
 - `EdgeConsole/`：工业边缘设备 HMI 监控与调试终端（双进程架构：`edge_daemon` L3 无 GUI 守护进程 + `EdgeConsole` L4 QML 客户端，基于 `QLocalServer`/`QLocalSocket` NDJSON IPC，支持桌面与全志 T153 软件渲染触控模拟）
 - `SrtRenamer/`：C++17 + Qt 6 批量 `.srt` 重命名为 `.txt` 工具（`core/` 共享核心、`widgets_app/` Widgets 版、`qml_app/` QML Material 3 版、`tests/` 单元测试）
 - `BiliSubtitleDownloader/`：B 站单视频 / 合集 / 视频列表字幕与音频条件下载脚本（优先级：`原文 > 中文 > 英文 > 日文 > 音频`）
 - `scripts/release_local.ps1`：本地一键构建、单测、导出 `.exe` 到仓库外目录并清理构建缓存
-- `.github/workflows/release.yml`：推 `v*` 标签自动在 GitHub Actions 编译并发布 Release（同时产出纯 EXE 包与含完整 Qt 运行时包）
+- `.github/workflows/release.yml`：PR / `v*` 标签双平台（Windows MSVC + Ubuntu Qt 6.8 LTS）自动构建、单测与 Release 发布
 
 ## 常用命令
 

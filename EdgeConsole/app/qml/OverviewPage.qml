@@ -92,6 +92,13 @@ TqScrollArea {
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
+                    TqProgressBar {
+                        Layout.fillWidth: true
+                        implicitHeight: 4
+                        value: edgeController.memTotalMb > 0
+                               ? (edgeController.memUsedMb / edgeController.memTotalMb)
+                               : 0.0
+                    }
                 }
                 TqRadialProgress {
                     implicitWidth: 36

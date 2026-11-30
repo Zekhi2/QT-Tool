@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 
+option(TACTILE_QUICK_BUILD_GALLERY "Build standalone TactileQuickGallery showcase app" ON)
+
 find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -10,23 +12,33 @@ set(TQ_QML_FILES
     qml/TqRipple.qml
     qml/TqAnimatedNumber.qml
     qml/TqRadialProgress.qml
+    qml/TqProgressBar.qml
+    qml/TqDivider.qml
+    qml/TqSectionHeader.qml
     qml/TqButton.qml
     qml/TqFab.qml
     qml/TqCheckBox.qml
+    qml/TqRadioButton.qml
     qml/TqSlider.qml
     qml/TqScrollBar.qml
     qml/TqScrollArea.qml
-    qml/TqSearchBar.qml
     qml/TqCard.qml
     qml/TqBadge.qml
+    qml/TqListItem.qml
     qml/TqTextField.qml
     qml/TqInputField.qml
+    qml/TqSearchBar.qml
+    qml/TqTimeInput.qml
+    qml/TqKeypad.qml
     qml/TqToggle.qml
     qml/TqPillTabs.qml
     qml/TqFolderTabs.qml
+    qml/TqDropdown.qml
     qml/TqSideNavButton.qml
     qml/TqSlideCollapse.qml
+    qml/TqFollowSlideWrap.qml
     qml/TqFadeWrap.qml
+    qml/TqReorderList.qml
     qml/TqSparkline.qml
     qml/TqTooltip.qml
     qml/TqPopupMenu.qml
@@ -66,4 +78,8 @@ target_link_libraries(tactile_quick PUBLIC
 
 if(MSVC)
     target_compile_options(tactile_quick PRIVATE /utf-8 /W4)
+endif()
+
+if(TACTILE_QUICK_BUILD_GALLERY)
+    add_subdirectory(gallery)
 endif()

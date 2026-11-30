@@ -1,0 +1,68 @@
+cmake_minimum_required(VERSION 3.19)
+
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
+qt_standard_project_setup(REQUIRES 6.5)
+
+set(TQ_QML_FILES
+    qml/TqTheme.qml
+    qml/TqMotion.qml
+    qml/TqUiProfile.qml
+    qml/TqRipple.qml
+    qml/TqAnimatedNumber.qml
+    qml/TqRadialProgress.qml
+    qml/TqButton.qml
+    qml/TqFab.qml
+    qml/TqCheckBox.qml
+    qml/TqSlider.qml
+    qml/TqScrollBar.qml
+    qml/TqScrollArea.qml
+    qml/TqCard.qml
+    qml/TqBadge.qml
+    qml/TqTextField.qml
+    qml/TqInputField.qml
+    qml/TqToggle.qml
+    qml/TqPillTabs.qml
+    qml/TqFolderTabs.qml
+    qml/TqSideNavButton.qml
+    qml/TqSlideCollapse.qml
+    qml/TqFadeWrap.qml
+    qml/TqSparkline.qml
+    qml/TqTooltip.qml
+    qml/TqPopupMenu.qml
+    qml/TqPageTransition.qml
+    qml/TqLayerStack.qml
+    qml/TqToastHost.qml
+    qml/TqDesktopChrome.qml
+    qml/TqWindowFrame.qml
+)
+
+set_source_files_properties(
+    qml/TqTheme.qml
+    qml/TqMotion.qml
+    qml/TqUiProfile.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE
+)
+
+foreach(f IN LISTS TQ_QML_FILES)
+    get_filename_component(fname "${f}" NAME)
+    set_source_files_properties("${f}" PROPERTIES QT_RESOURCE_ALIAS "${fname}")
+endforeach()
+
+qt_add_library(tactile_quick STATIC)
+qt_add_qml_module(tactile_quick
+    URI TactileQuick
+    VERSION 1.0
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/TactileQuick"
+    RESOURCE_PREFIX /qt/qml
+    QML_FILES
+        ${TQ_QML_FILES}
+)
+
+target_link_libraries(tactile_quick PUBLIC
+    Qt6::Quick
+    Qt6::QuickControls2
+)
+
+if(MSVC)
+    target_compile_options(tactile_quick PRIVATE /utf-8 /W4)
+endif()

@@ -92,12 +92,10 @@ Item {
                     Layout.bottomMargin: 4
                     spacing: 6
 
-                    TqButton {
+                    TqIconButton {
                         id: menuBtn
-                        text: "☰"
-                        compact: true
+                        glyph: "☰"
                         variant: "ghost"
-                        implicitWidth: 34
                         onClicked: {
                             var pt = menuBtn.mapToItem(galleryMenu, 0, menuBtn.height + 4)
                             galleryMenu.openAt(pt.x, pt.y)
@@ -244,10 +242,56 @@ Item {
                     ColumnLayout {
                         id: listCol
                         anchors.fill: parent
-                        spacing: 4
-                        TqSectionHeader { title: "列表行" }
+                        spacing: 6
+                        TqSectionHeader { title: "图标按钮、列表与工程数据表" }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            TqIconButton { glyph: "⚙"; variant: "tonal"; onClicked: toastHost.show("图标按钮", "accent") }
+                            TqIconButton { glyph: "⇄"; text: "总线"; variant: "tonal"; onClicked: workspace.currentPage = 1 }
+                            TqIconButton { glyph: "◈"; text: "压测"; variant: "primary"; onClicked: workspace.currentPage = 4 }
+                            Item { Layout.fillWidth: true }
+                            TqDropdown {
+                                menuHost: sharedMenu
+                                items: [
+                                    { label: "默认强调色", value: "default" },
+                                    { label: "工业青 (Teal)", value: "teal" },
+                                    { label: "琥珀 (Amber)", value: "amber" },
+                                    { label: "天蓝 (Blue)", value: "blue" },
+                                    { label: "紫罗兰 (Purple)", value: "purple" }
+                                ]
+                                onActivated: function(idx, val) { TqTheme.accentPreset = val }
+                            }
+                            TqDropdown {
+                                implicitWidth: 110
+                                menuHost: sharedMenu
+                                items: [
+                                    { label: "90%", value: 0.90 },
+                                    { label: "100%", value: 1.00 },
+                                    { label: "115%", value: 1.15 }
+                                ]
+                                currentIndex: 1
+                                onActivated: function(idx, val) { TqTheme.uiScale = val }
+                            }
+                        }
                         TqListItem { Layout.fillWidth: true; avatarGlyph: "C"; title: "can0"; valueText: "500 kbps"; badgeText: "UP"; badgeTone: "ok"; active: true }
                         TqListItem { Layout.fillWidth: true; avatarGlyph: "U"; avatarColor: TqTheme.ok; title: "uart1"; valueText: "115200"; showChevron: true }
+                        TqTable {
+                            Layout.fillWidth: true
+                            implicitHeight: 165
+                            columns: [
+                                { key: "node", title: "节点", width: 90, mono: true },
+                                { key: "proto", title: "协议", width: 90, mono: true },
+                                { key: "rate", title: "波特率", width: 96, mono: true },
+                                { key: "state", title: "状态" }
+                            ]
+                            rows: [
+                                { node: "can0", proto: "CAN-FD", rate: 500000, state: "ONLINE" },
+                                { node: "can1", proto: "CAN-FD", rate: 250000, state: "ONLINE" },
+                                { node: "uart1", proto: "RS485", rate: 115200, state: "IDLE" }
+                            ]
+                            onRowClicked: function(idx, row) { toastHost.show("选中: " + row.node, "accent") }
+                        }
                     }
                 }
             }
@@ -358,8 +402,25 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 12
-                            Text { text: "定时周期"; font.family: TqTheme.fontFamily; font.pixelSize: 13; color: TqTheme.textPrimary }
-                            TqTimeInput {}
+                            TqPasswordField {
+                                Layout.fillWidth: true
+                                label: "工程模式口令"
+                                text: "t153-admin"
+                            }
+                            TqNumberInput {
+                                Layout.preferredWidth: 180
+                                label: "心跳周期"
+                                value: 500
+                                minValue: 100
+                                maxValue: 5000
+                                step: 100
+                                unit: "ms"
+                            }
+                            ColumnLayout {
+                                spacing: 4
+                                Text { text: "定时周期"; font.family: TqTheme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium; color: TqTheme.textMuted }
+                                TqTimeInput {}
+                            }
                         }
                     }
                 }
@@ -508,14 +569,18 @@ Item {
         ColumnLayout {
             property var layerHost: null
             spacing: 12
-            Text { text: "支持多级入栈与 ← 返回动画"; font.family: TqTheme.fontFamily; font.pixelSize: 13; color: TqTheme.textPrimary }
+            TqInputField {
+                Layout.fillWidth: true
+                label: "第一层草稿（进入第二层再返回，内容保持）"
+                text: "保持状态测试"
+            }
             RowLayout {
                 Layout.fillWidth: true
                 Item { Layout.fillWidth: true }
                 TqButton {
                     text: "进入第二层 →"
                     variant: "primary"
-                    onClicked: if (layerHost) layerHost.openConfirm("第二层确认", "点击 ← 返回第一层，或直接确认。", "确认", false, function() { toastHost.show("已确认", "ok") })
+                    onClicked: if (layerHost) layerHost.openConfirm("第二层确认", "点击 ← 返回第一层，草稿内容仍在。", "确认", false, function() { toastHost.show("已确认", "ok") })
                 }
             }
         }

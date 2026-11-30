@@ -43,6 +43,25 @@ set "PATH=$QtRoot\bin;%PATH%"
 start "" "%~dp0SrtRenamerQml.exe"
 "@ | Set-Content -Encoding ASCII (Join-Path $InstallDir "launch_SrtRenamerQml.bat")
 
+@"
+@echo off
+set "PATH=$QtRoot\bin;%PATH%"
+"%~dp0edge_daemon.exe" %*
+"@ | Set-Content -Encoding ASCII (Join-Path $InstallDir "launch_edge_daemon.bat")
+
+@"
+@echo off
+set "PATH=$QtRoot\bin;%PATH%"
+start "" "%~dp0EdgeConsole.exe" --launch-daemon %*
+"@ | Set-Content -Encoding ASCII (Join-Path $InstallDir "launch_EdgeConsole_Desktop.bat")
+
+@"
+@echo off
+set "PATH=$QtRoot\bin;%PATH%"
+set "QT_QUICK_BACKEND=software"
+start "" "%~dp0EdgeConsole.exe" --embedded --software --size 1024x600 --launch-daemon %*
+"@ | Set-Content -Encoding ASCII (Join-Path $InstallDir "launch_EdgeConsole_T153Sim.bat")
+
 if ($DeployFull) {
     Write-Host "==> [3/4] 部署完整 Qt 运行时到 $InstallDir\portable ..." -ForegroundColor Cyan
     $PortableDir = Join-Path $InstallDir "portable"
@@ -51,6 +70,8 @@ if ($DeployFull) {
     & "$QtToolsRoot\CMake_64\bin\cmake.exe" --install $BuildDir --prefix $PortableDir
     & "$QtRoot\bin\windeployqt.exe" --release --no-translations --no-opengl-sw --no-system-d3d-compiler (Join-Path $PortableDir "SrtRenamer.exe")
     & "$QtRoot\bin\windeployqt.exe" --release --qmldir (Join-Path $RepoRoot "SrtRenamer\qml_app") --no-translations --no-opengl-sw --no-system-d3d-compiler (Join-Path $PortableDir "SrtRenamerQml.exe")
+    & "$QtRoot\bin\windeployqt.exe" --release --no-translations --no-opengl-sw --no-system-d3d-compiler (Join-Path $PortableDir "edge_daemon.exe")
+    & "$QtRoot\bin\windeployqt.exe" --release --qmldir (Join-Path $RepoRoot "EdgeConsole\app\qml") --qmldir (Join-Path $RepoRoot "tactile_quick\qml") --no-translations --no-opengl-sw --no-system-d3d-compiler (Join-Path $PortableDir "EdgeConsole.exe")
 } else {
     Write-Host "==> [3/4] 跳过完整 DLL 部署（如需给无 Qt 电脑分发，追加 -DeployFull）" -ForegroundColor DarkGray
 }

@@ -10,3 +10,4 @@ enable_testing()
 
 add_subdirectory(tactile_quick)
 add_subdirectory(SrtRenamer)
+add_subdirectory(EdgeConsole)

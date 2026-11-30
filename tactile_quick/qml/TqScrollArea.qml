@@ -5,6 +5,7 @@ Item {
     id: root
 
     property int padding: 14
+    property bool elastic: TqUiProfile.embedded
     default property alias contentData: innerCol.data
 
     readonly property bool hasTopOverflow: flick.contentY > 2
@@ -16,7 +17,9 @@ Item {
         clip: true
         contentWidth: width
         contentHeight: innerCol.implicitHeight + root.padding * 2
-        boundsBehavior: Flickable.StopAtBounds
+        boundsBehavior: root.elastic ? Flickable.DragOverBounds : Flickable.StopAtBounds
+        flickDeceleration: root.elastic ? 1800 : 2500
+        maximumFlickVelocity: root.elastic ? 2400 : 3000
         ScrollBar.vertical: TqScrollBar {}
 
         Column {

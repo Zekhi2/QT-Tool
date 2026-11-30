@@ -35,7 +35,7 @@ TqScrollArea {
         gwField.text = cfg.eth0Gateway
         canDrop.currentIndex = indexForOption(canBitrateOptions, cfg.can0Bitrate)
         uartDrop.currentIndex = indexForOption(uartBaudOptions, cfg.uart1Baud)
-        pollField.text = String(cfg.pollIntervalMs)
+        pollInput.value = cfg.pollIntervalMs || 500
         ipField.errorText = ""
         maskField.errorText = ""
         gwField.errorText = ""
@@ -97,7 +97,7 @@ TqScrollArea {
                             gwField.text,
                             parseInt(canDrop.currentValue, 10) || 500000,
                             parseInt(uartDrop.currentValue, 10) || 115200,
-                            parseInt(pollField.text, 10) || 500
+                            Math.round(pollInput.value) || 500
                         )
                     }
                 }
@@ -121,9 +121,8 @@ TqScrollArea {
                         text: "192.168.10.50"
                         monospace: true
                     }
-                    TqButton {
-                        text: "⌨"
-                        compact: true
+                    TqIconButton {
+                        glyph: "⌨"
                         variant: "tonal"
                         Layout.alignment: Qt.AlignBottom
                         onClicked: {
@@ -170,7 +169,16 @@ TqScrollArea {
                     }
                 }
 
-                TqInputField { id: pollField; Layout.fillWidth: true; label: "采集周期 (ms)"; text: "500"; monospace: true }
+                TqNumberInput {
+                    id: pollInput
+                    Layout.fillWidth: true
+                    label: "采集周期"
+                    value: 500
+                    minValue: 200
+                    maxValue: 5000
+                    step: 100
+                    unit: "ms"
+                }
             }
         }
     }

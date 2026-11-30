@@ -39,6 +39,7 @@ T.AbstractButton {
         TqRipple {
             id: fabRipple
             anchors.fill: parent
+            circular: true
         }
     }
 

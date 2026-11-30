@@ -42,12 +42,10 @@ Item {
                     Layout.bottomMargin: 4
                     spacing: 6
 
-                    TqButton {
+                    TqIconButton {
                         id: menuBtn
-                        text: "☰"
-                        compact: true
+                        glyph: "☰"
                         variant: "ghost"
-                        implicitWidth: 34
                         onClicked: {
                             var pt = menuBtn.mapToItem(mainMenu, 0, menuBtn.height + 4)
                             mainMenu.openAt(pt.x, pt.y)
@@ -262,6 +260,7 @@ Item {
                 icon: "⋮",
                 submenu: [
                     { label: "节点详情", icon: "◈", value: "node_detail" },
+                    { label: "切换强调色", icon: "◐", value: "cycle_accent" },
                     { label: "注入高温告警", icon: "⚠", value: "fault_thermal" },
                     { label: "注入 CAN0 故障", icon: "⇄", value: "fault_can" }
                 ]
@@ -272,6 +271,11 @@ Item {
                 TqTheme.darkMode = !TqTheme.darkMode
             } else if (val === "toggle_motion") {
                 TqMotion.reduceAnimations = !TqMotion.reduceAnimations
+            } else if (val === "cycle_accent") {
+                var order = ["default", "teal", "amber", "blue", "purple"]
+                var next = order[(order.indexOf(TqTheme.accentPreset) + 1) % order.length]
+                TqTheme.accentPreset = next
+                toastHost.show("强调色: " + next, "accent")
             } else if (val === "fault_thermal") {
                 edgeController.injectFault("thermal")
             } else if (val === "fault_can") {

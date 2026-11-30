@@ -16,6 +16,7 @@ set(TQ_QML_FILES
     qml/TqDivider.qml
     qml/TqSectionHeader.qml
     qml/TqButton.qml
+    qml/TqIconButton.qml
     qml/TqFab.qml
     qml/TqCheckBox.qml
     qml/TqRadioButton.qml
@@ -25,8 +26,11 @@ set(TQ_QML_FILES
     qml/TqCard.qml
     qml/TqBadge.qml
     qml/TqListItem.qml
+    qml/TqTable.qml
     qml/TqTextField.qml
     qml/TqInputField.qml
+    qml/TqPasswordField.qml
+    qml/TqNumberInput.qml
     qml/TqSearchBar.qml
     qml/TqTimeInput.qml
     qml/TqKeypad.qml
@@ -83,3 +87,22 @@ endif()
 if(TACTILE_QUICK_BUILD_GALLERY)
     add_subdirectory(gallery)
 endif()
+
+enable_testing()
+add_executable(test_tactile_quick_qml tests/test_tactile_quick_qml.cpp)
+target_link_libraries(test_tactile_quick_qml PRIVATE
+    tactile_quick
+    tactile_quickplugin
+    Qt6::Quick
+    Qt6::QuickControls2
+)
+target_compile_definitions(test_tactile_quick_qml PRIVATE
+    TACTILE_QUICK_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml"
+)
+if(MSVC)
+    target_compile_options(test_tactile_quick_qml PRIVATE /utf-8 /W4)
+endif()
+add_test(NAME TactileQuickQmlTests COMMAND test_tactile_quick_qml)
+set_tests_properties(TactileQuickQmlTests PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+)

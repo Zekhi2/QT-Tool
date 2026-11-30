@@ -5,6 +5,14 @@ QtObject {
     id: theme
 
     property bool darkMode: true
+    property real uiScale: 1.0
+    // "default" | "blue" | "purple" | "teal" | "amber"
+    property string accentPreset: "default"
+
+    function sp(px) {
+        var clamped = Math.max(0.85, Math.min(1.30, uiScale))
+        return Math.round(px * clamped)
+    }
 
     // Telegram WebK-aligned Light / Dark semantic palette
     readonly property color canvas: darkMode ? "#0F0F0F" : "#EFEFF4"
@@ -19,10 +27,34 @@ QtObject {
     readonly property color textMuted: darkMode ? "#AAAAAA" : "#707579"
     readonly property color textDisabled: darkMode ? "#666666" : "#AEB4BA"
 
-    readonly property color accent: darkMode ? "#8774E1" : "#3390EC"
-    readonly property color accentHover: darkMode ? "#9684EA" : "#2B85DF"
-    readonly property color accentPressed: darkMode ? "#7662D4" : "#2276CC"
-    readonly property color accentSoft: darkMode ? "#2E2845" : "#E7F3FD"
+    readonly property color accent: {
+        if (accentPreset === "blue") return "#3390EC"
+        if (accentPreset === "purple") return "#8774E1"
+        if (accentPreset === "teal") return "#00A896"
+        if (accentPreset === "amber") return "#E09128"
+        return darkMode ? "#8774E1" : "#3390EC"
+    }
+    readonly property color accentHover: {
+        if (accentPreset === "blue") return "#2B85DF"
+        if (accentPreset === "purple") return "#9684EA"
+        if (accentPreset === "teal") return "#00BFA9"
+        if (accentPreset === "amber") return "#EC9E36"
+        return darkMode ? "#9684EA" : "#2B85DF"
+    }
+    readonly property color accentPressed: {
+        if (accentPreset === "blue") return "#2276CC"
+        if (accentPreset === "purple") return "#7662D4"
+        if (accentPreset === "teal") return "#008F7F"
+        if (accentPreset === "amber") return "#C67D1E"
+        return darkMode ? "#7662D4" : "#2276CC"
+    }
+    readonly property color accentSoft: {
+        if (accentPreset === "blue") return darkMode ? "#1B2F45" : "#E7F3FD"
+        if (accentPreset === "purple") return darkMode ? "#2E2845" : "#EFEBFD"
+        if (accentPreset === "teal") return darkMode ? "#153432" : "#E0F5F2"
+        if (accentPreset === "amber") return darkMode ? "#3B2B15" : "#FEF2DF"
+        return darkMode ? "#2E2845" : "#E7F3FD"
+    }
     readonly property color accentText: "#FFFFFF"
 
     readonly property color badgeMutedBg: darkMode ? "#4A4A4A" : "#C4C9CC"

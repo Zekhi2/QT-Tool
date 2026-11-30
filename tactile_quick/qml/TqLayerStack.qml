@@ -4,61 +4,78 @@ import QtQuick.Layouts
 Item {
     id: stack
 
-    property var _layers: []
-    readonly property int depth: _layers.length
+    property int _nextId: 1
+    property var _layerMeta: ({})
+    readonly property int depth: layerModel.count
     readonly property bool active: depth > 0
-    readonly property var topLayer: depth > 0 ? _layers[depth - 1] : null
+    readonly property int topWidthHint: depth > 0 ? layerModel.get(depth - 1).widthHint : 440
+    readonly property string topTitle: depth > 0 ? layerModel.get(depth - 1).title : ""
 
     property real _contentShift: 0
     property real _contentOpacity: 1.0
 
+    ListModel {
+        id: layerModel
+    }
+
     function openConfirm(title, body, confirmLabel, isDestructive, callback) {
-        var next = _layers.slice()
-        next.push({
+        var lid = _nextId++
+        _layerMeta[lid] = {
+            onConfirm: callback || null
+        }
+        layerModel.append({
+            lid: lid,
             kind: "confirm",
             title: title || "",
             body: body || "",
             confirmText: confirmLabel || "确认",
             cancelText: "取消",
             destructive: !!isDestructive,
-            onConfirm: callback || null,
             widthHint: 420
         })
-        _layers = next
         _playSlide(1)
         focusScope.forceActiveFocus()
     }
 
     function push(title, component, props, widthHint) {
-        var next = _layers.slice()
-        next.push({
+        var lid = _nextId++
+        _layerMeta[lid] = {
+            component: component || null,
+            props: props || {}
+        }
+        layerModel.append({
+            lid: lid,
             kind: "custom",
             title: title || "",
-            component: component,
-            props: props || {},
+            body: "",
+            confirmText: "",
+            cancelText: "",
+            destructive: false,
             widthHint: widthHint || 480
         })
-        _layers = next
         _playSlide(1)
         focusScope.forceActiveFocus()
     }
 
     function pop() {
-        if (_layers.length <= 1) {
+        if (layerModel.count <= 1) {
             close()
             return
         }
-        var next = _layers.slice(0, _layers.length - 1)
-        _layers = next
+        var lastIdx = layerModel.count - 1
+        var lid = layerModel.get(lastIdx).lid
+        delete _layerMeta[lid]
+        layerModel.remove(lastIdx)
         _playSlide(-1)
     }
 
     function close() {
-        _layers = []
+        _layerMeta = ({})
+        layerModel.clear()
     }
 
     function _playSlide(dir) {
-        if (TqMotion.reduceAnimations || _layers.length <= 1) {
+        if (TqMotion.reduceAnimations || layerModel.count <= 1) {
             _contentShift = 0
             _contentOpacity = 1.0
             return
@@ -114,7 +131,7 @@ Item {
 
         Rectangle {
             id: box
-            width: Math.min(parent.width - 48, stack.topLayer ? (stack.topLayer.widthHint || 440) : 440)
+            width: Math.min(parent.width - 48, stack.topWidthHint)
             implicitHeight: boxCol.implicitHeight + 36
             anchors.centerIn: parent
             radius: TqTheme.radiusLg
@@ -141,7 +158,6 @@ Item {
                 anchors.margins: 18
                 spacing: 12
 
-                // Header bar with back button when depth > 1
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
@@ -157,7 +173,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: stack.topLayer ? stack.topLayer.title : ""
+                        text: stack.topTitle
                         font.family: TqTheme.fontFamily
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
@@ -175,77 +191,102 @@ Item {
                 }
 
                 Item {
+                    id: bodyContainer
+                    readonly property Item topDelegate: (stack.depth > 0 && stack.depth <= layerRepeater.count)
+                                                        ? layerRepeater.itemAt(stack.depth - 1)
+                                                        : null
                     Layout.fillWidth: true
-                    implicitHeight: bodyContent.implicitHeight
+                    implicitHeight: topDelegate ? topDelegate.implicitHeight : 0
                     clip: true
 
                     Item {
-                        id: bodyContent
                         width: parent.width
-                        implicitHeight: stack.topLayer && stack.topLayer.kind === "custom"
-                                        ? customLoader.implicitHeight
-                                        : confirmBodyCol.implicitHeight
+                        height: parent.height
                         opacity: stack._contentOpacity
                         transform: Translate { x: stack._contentShift }
 
-                        // Confirm body
-                        ColumnLayout {
-                            id: confirmBodyCol
-                            visible: !!stack.topLayer && stack.topLayer.kind === "confirm"
-                            width: parent.width
-                            spacing: 14
+                        Repeater {
+                            id: layerRepeater
+                            model: layerModel
+                            delegate: Item {
+                                id: layerSlot
+                                required property int index
+                                required property int lid
+                                required property string kind
+                                required property string title
+                                required property string body
+                                required property string confirmText
+                                required property string cancelText
+                                required property bool destructive
 
-                            Text {
-                                Layout.fillWidth: true
-                                text: (stack.topLayer && stack.topLayer.body) ? stack.topLayer.body : ""
-                                font.family: TqTheme.fontFamily
-                                font.pixelSize: 13
-                                color: TqTheme.textMuted
-                                wrapMode: Text.WordWrap
-                                lineHeight: 1.35
-                            }
+                                readonly property bool isTop: index === stack.depth - 1
+                                readonly property var meta: stack._layerMeta[lid] || ({})
 
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 10
+                                width: bodyContainer.width
+                                implicitHeight: kind === "custom" ? customLoader.implicitHeight : confirmBodyCol.implicitHeight
+                                visible: isTop
+                                enabled: isTop
 
-                                Item { Layout.fillWidth: true }
+                                ColumnLayout {
+                                    id: confirmBodyCol
+                                    visible: layerSlot.kind === "confirm"
+                                    width: parent.width
+                                    spacing: 14
 
-                                TqButton {
-                                    text: (stack.topLayer && stack.topLayer.cancelText) ? stack.topLayer.cancelText : "取消"
-                                    variant: "tonal"
-                                    onClicked: stack.pop()
-                                }
-
-                                TqButton {
-                                    text: (stack.topLayer && stack.topLayer.confirmText) ? stack.topLayer.confirmText : "确认"
-                                    variant: (stack.topLayer && stack.topLayer.destructive) ? "danger" : "primary"
-                                    onClicked: {
-                                        var fn = stack.topLayer ? stack.topLayer.onConfirm : null
-                                        stack.close()
-                                        if (fn) fn()
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: layerSlot.body
+                                        font.family: TqTheme.fontFamily
+                                        font.pixelSize: 13
+                                        color: TqTheme.textMuted
+                                        wrapMode: Text.WordWrap
+                                        lineHeight: 1.35
                                     }
-                                }
-                            }
-                        }
 
-                        // Arbitrary custom component body
-                        Loader {
-                            id: customLoader
-                            visible: !!stack.topLayer && stack.topLayer.kind === "custom"
-                            width: parent.width
-                            sourceComponent: (stack.topLayer && stack.topLayer.kind === "custom") ? stack.topLayer.component : null
-                            onLoaded: {
-                                if (item && stack.topLayer && stack.topLayer.props) {
-                                    var p = stack.topLayer.props
-                                    for (var k in p) {
-                                        if (item.hasOwnProperty(k)) {
-                                            item[k] = p[k]
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 10
+
+                                        Item { Layout.fillWidth: true }
+
+                                        TqButton {
+                                            text: layerSlot.cancelText || "取消"
+                                            variant: "tonal"
+                                            onClicked: stack.pop()
+                                        }
+
+                                        TqButton {
+                                            text: layerSlot.confirmText || "确认"
+                                            variant: layerSlot.destructive ? "danger" : "primary"
+                                            onClicked: {
+                                                var fn = layerSlot.meta.onConfirm || null
+                                                stack.close()
+                                                if (fn) fn()
+                                            }
                                         }
                                     }
                                 }
-                                if (item && item.hasOwnProperty("layerHost")) {
-                                    item.layerHost = stack
+
+                                Loader {
+                                    id: customLoader
+                                    visible: layerSlot.kind === "custom"
+                                    width: parent.width
+                                    sourceComponent: (layerSlot.kind === "custom" && layerSlot.meta.component)
+                                                     ? layerSlot.meta.component
+                                                     : null
+                                    onLoaded: {
+                                        if (item && layerSlot.meta.props) {
+                                            var p = layerSlot.meta.props
+                                            for (var k in p) {
+                                                if (item.hasOwnProperty(k)) {
+                                                    item[k] = p[k]
+                                                }
+                                            }
+                                        }
+                                        if (item && item.hasOwnProperty("layerHost")) {
+                                            item.layerHost = stack
+                                        }
+                                    }
                                 }
                             }
                         }

@@ -5,6 +5,7 @@ Item {
 
     property color rippleColor: TqTheme.rippleColor
     property int clipRadius: TqTheme.radiusMd
+    property bool circular: false
     property int _nextSlot: 0
     property int _activeSlot: -1
 
@@ -14,11 +15,17 @@ Item {
         if (TqMotion.reduceAnimations) {
             return
         }
-        var cx = (px !== undefined && px >= 0) ? px : width * 0.5
-        var cy = (py !== undefined && py >= 0) ? py : height * 0.5
-        var dx = Math.max(cx, width - cx)
-        var dy = Math.max(cy, height - cy)
-        var targetR = Math.sqrt(dx * dx + dy * dy) * 1.15
+        var cx = circular ? width * 0.5 : ((px !== undefined && px >= 0) ? px : width * 0.5)
+        var cy = circular ? height * 0.5 : ((py !== undefined && py >= 0) ? py : height * 0.5)
+
+        var targetD
+        if (circular) {
+            targetD = Math.max(20, Math.min(width, height))
+        } else {
+            var dx = Math.max(cx, width - cx)
+            var dy = Math.max(cy, height - cy)
+            targetD = Math.max(24, Math.sqrt(dx * dx + dy * dy) * 2.3)
+        }
 
         var slotIdx = _nextSlot
         _nextSlot = (_nextSlot + 1) % slotPool.count
@@ -26,7 +33,7 @@ Item {
 
         var slot = slotPool.itemAt(slotIdx)
         if (slot) {
-            slot.fire(cx, cy, Math.max(24, targetR * 2))
+            slot.fire(cx, cy, targetD)
         }
     }
 

@@ -16,13 +16,18 @@ Item {
 
     property int focusedIndex: -1
     property int activeSubParentIndex: -1
+    property int subFocusedIndex: -1
     property var subItems: []
+    property int _pendingSubParent: -1
 
     signal itemTriggered(var value, int index)
 
     function openAt(px, py) {
+        subOpenTimer.stop()
+        subCloseTimer.stop()
         focusedIndex = -1
         activeSubParentIndex = -1
+        subFocusedIndex = -1
         subItems = []
         anchorX = Math.max(8, Math.min(width - menuWidth - 8, px))
         anchorY = Math.max(8, Math.min(height - menuCard.implicitHeight - 8, py))
@@ -31,8 +36,11 @@ Item {
     }
 
     function close() {
+        subOpenTimer.stop()
+        subCloseTimer.stop()
         opened = false
         activeSubParentIndex = -1
+        subFocusedIndex = -1
         focusedIndex = -1
     }
 
@@ -41,6 +49,10 @@ Item {
     }
 
     function moveFocus(delta) {
+        if (subFocusedIndex >= 0 && subItems.length > 0) {
+            subFocusedIndex = (subFocusedIndex + delta + subItems.length) % subItems.length
+            return
+        }
         if (!items || items.length === 0) return
         var idx = focusedIndex
         for (var step = 0; step < items.length; ++step) {
@@ -52,14 +64,18 @@ Item {
         }
     }
 
-    function openSubmenuFor(idx) {
+    function openSubmenuFor(idx, focusChild) {
+        subOpenTimer.stop()
+        subCloseTimer.stop()
         if (!isActionable(idx)) return
         var item = items[idx]
         if (item.submenu && item.submenu.length > 0) {
             activeSubParentIndex = idx
             subItems = item.submenu
+            subFocusedIndex = focusChild ? 0 : -1
         } else {
             activeSubParentIndex = -1
+            subFocusedIndex = -1
             subItems = []
         }
     }
@@ -67,7 +83,7 @@ Item {
     function activateItem(item, idx) {
         if (!item || item.type === "separator") return
         if (item.submenu && item.submenu.length > 0) {
-            openSubmenuFor(idx)
+            openSubmenuFor(idx, true)
             return
         }
         var val = item.value !== undefined ? item.value : item.label
@@ -75,6 +91,33 @@ Item {
             popup.close()
         }
         popup.itemTriggered(val, idx)
+    }
+
+    function activateFocused() {
+        if (popup.subFocusedIndex >= 0 && popup.subFocusedIndex < popup.subItems.length) {
+            var subIt = popup.subItems[popup.subFocusedIndex]
+            var sVal = subIt.value !== undefined ? subIt.value : subIt.label
+            popup.close()
+            popup.itemTriggered(sVal, popup.subFocusedIndex)
+        } else if (popup.isActionable(popup.focusedIndex)) {
+            popup.activateItem(popup.items[popup.focusedIndex], popup.focusedIndex)
+        }
+    }
+
+    Timer {
+        id: subOpenTimer
+        interval: 120
+        onTriggered: popup.openSubmenuFor(popup._pendingSubParent, false)
+    }
+
+    Timer {
+        id: subCloseTimer
+        interval: 180
+        onTriggered: {
+            popup.activeSubParentIndex = -1
+            popup.subFocusedIndex = -1
+            popup.subItems = []
+        }
     }
 
     visible: opened || menuCard.opacity > 0.01
@@ -86,21 +129,14 @@ Item {
         Keys.onEscapePressed: popup.close()
         Keys.onUpPressed: popup.moveFocus(-1)
         Keys.onDownPressed: popup.moveFocus(1)
-        Keys.onRightPressed: popup.openSubmenuFor(popup.focusedIndex)
+        Keys.onRightPressed: popup.openSubmenuFor(popup.focusedIndex, true)
         Keys.onLeftPressed: {
             popup.activeSubParentIndex = -1
+            popup.subFocusedIndex = -1
             popup.subItems = []
         }
-        Keys.onReturnPressed: {
-            if (popup.isActionable(popup.focusedIndex)) {
-                popup.activateItem(popup.items[popup.focusedIndex], popup.focusedIndex)
-            }
-        }
-        Keys.onEnterPressed: {
-            if (popup.isActionable(popup.focusedIndex)) {
-                popup.activateItem(popup.items[popup.focusedIndex], popup.focusedIndex)
-            }
-        }
+        Keys.onReturnPressed: popup.activateFocused()
+        Keys.onEnterPressed: popup.activateFocused()
 
         MouseArea {
             anchors.fill: parent
@@ -169,10 +205,16 @@ Item {
                             onHoveredChanged: {
                                 if (hovered && TqUiProfile.hasHover) {
                                     popup.focusedIndex = slotItem.index
+                                    popup.subFocusedIndex = -1
                                     if (slotItem.modelData.submenu && slotItem.modelData.submenu.length > 0) {
-                                        popup.openSubmenuFor(slotItem.index)
+                                        subCloseTimer.stop()
+                                        popup._pendingSubParent = slotItem.index
+                                        subOpenTimer.restart()
                                     } else {
-                                        popup.activeSubParentIndex = -1
+                                        subOpenTimer.stop()
+                                        if (popup.activeSubParentIndex >= 0) {
+                                            subCloseTimer.restart()
+                                        }
                                     }
                                 }
                             }
@@ -232,7 +274,6 @@ Item {
                                     implicitHeight: 20
                                 }
 
-                                // Compact toggle pill for toggleable items
                                 Rectangle {
                                     visible: !!slotItem.modelData.toggle
                                     implicitWidth: 34
@@ -326,6 +367,14 @@ Item {
             Behavior on opacity { NumberAnimation { duration: TqMotion.fast; easing.type: Easing.OutCubic } }
             Behavior on scale { NumberAnimation { duration: TqMotion.normal; easing.type: Easing.OutCubic } }
 
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered) {
+                        subCloseTimer.stop()
+                    }
+                }
+            }
+
             MouseArea { anchors.fill: parent }
 
             ColumnLayout {
@@ -347,6 +396,12 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: Math.max(34, TqUiProfile.touchMinHeight - 4)
 
+                        onHoveredChanged: {
+                            if (hovered && TqUiProfile.hasHover) {
+                                subCloseTimer.stop()
+                                popup.subFocusedIndex = subBtn.index
+                            }
+                        }
                         onPressed: subRipple.trigger(pressX, pressY)
                         onReleased: subRipple.release()
                         onCanceled: subRipple.release()
@@ -358,9 +413,13 @@ Item {
 
                         background: Rectangle {
                             radius: TqTheme.radiusSm
-                            color: subBtn.down
-                                   ? TqTheme.surfacePressed
-                                   : ((subBtn.hovered && TqUiProfile.hasHover) ? TqTheme.surfaceHover : "transparent")
+                            color: {
+                                if (subBtn.down) return TqTheme.surfacePressed
+                                if ((subBtn.hovered && TqUiProfile.hasHover) || popup.subFocusedIndex === subBtn.index) {
+                                    return TqTheme.surfaceHover
+                                }
+                                return "transparent"
+                            }
                             Behavior on color { ColorAnimation { duration: TqMotion.fast } }
 
                             TqRipple {

@@ -3,6 +3,7 @@
 #include "EdgeProtocol.h"
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QString>
 #include <QVector>
 
@@ -30,11 +31,18 @@ private:
     double sampleTemperature(double cpuPercent, bool faultActive, int fanPwmPercent);
     QVector<NetIfInfo> sampleNetworks(const DeviceConfig &cfg);
 
+    struct NetSample {
+        quint64 rxBytes = 0;
+        quint64 txBytes = 0;
+        qint64 tsMs = 0;
+    };
+
     QElapsedTimer m_uptimeTimer;
     quint64 m_prevIdle = 0;
     quint64 m_prevTotal = 0;
     bool m_hasCpuBaseline = false;
     quint64 m_tick = 0;
+    QHash<QString, NetSample> m_prevNetSamples;
 };
 
 } // namespace Edge

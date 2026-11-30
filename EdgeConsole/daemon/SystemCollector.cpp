@@ -1,7 +1,9 @@
 #include "SystemCollector.h"
 
+#include <QDateTime>
 #include <QFile>
 #include <QHostInfo>
+#include <QNetworkInterface>
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSysInfo>
@@ -161,6 +163,90 @@ double SystemCollector::sampleTemperature(double cpuPercent, bool faultActive, i
 }
 
 QVector<NetIfInfo> SystemCollector::sampleNetworks(const DeviceConfig &cfg) {
+#if defined(Q_OS_LINUX)
+    QHash<QString, QString> ipv4ByIface;
+    QHash<QString, bool> upByIface;
+    for (const QNetworkInterface &iface : QNetworkInterface::allInterfaces()) {
+        const QString name = iface.name();
+        if (name == QStringLiteral("lo")) {
+            continue;
+        }
+        const auto flags = iface.flags();
+        upByIface.insert(name, flags.testFlag(QNetworkInterface::IsUp) && flags.testFlag(QNetworkInterface::IsRunning));
+        for (const QNetworkAddressEntry &entry : iface.addressEntries()) {
+            if (entry.ip().protocol() == QAbstractSocket::IPv4Protocol) {
+                ipv4ByIface.insert(name, entry.ip().toString());
+                break;
+            }
+        }
+    }
+
+    QFile netDev(QStringLiteral("/proc/net/dev"));
+    if (netDev.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QVector<NetIfInfo> realList;
+        const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+        QTextStream in(&netDev);
+        while (!in.atEnd()) {
+            const QString line = in.readLine().trimmed();
+            const int colon = line.indexOf(QLatin1Char(':'));
+            if (colon <= 0) {
+                continue;
+            }
+            const QString ifaceName = line.left(colon).trimmed();
+            if (ifaceName == QStringLiteral("lo")) {
+                continue;
+            }
+            const QStringList cols = line.mid(colon + 1).simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+            if (cols.size() < 9) {
+                continue;
+            }
+            const quint64 rxBytes = cols.at(0).toULongLong();
+            const quint64 txBytes = cols.at(8).toULongLong();
+
+            double rxKbps = 0.0;
+            double txKbps = 0.0;
+            if (m_prevNetSamples.contains(ifaceName)) {
+                const NetSample prev = m_prevNetSamples.value(ifaceName);
+                const qint64 dtMs = nowMs - prev.tsMs;
+                if (dtMs > 0) {
+                    const double dtSec = static_cast<double>(dtMs) / 1000.0;
+                    if (rxBytes >= prev.rxBytes) {
+                        rxKbps = static_cast<double>(rxBytes - prev.rxBytes) / 1024.0 / dtSec;
+                    }
+                    if (txBytes >= prev.txBytes) {
+                        txKbps = static_cast<double>(txBytes - prev.txBytes) / 1024.0 / dtSec;
+                    }
+                }
+            }
+            m_prevNetSamples.insert(ifaceName, NetSample{rxBytes, txBytes, nowMs});
+
+            bool linkUp = upByIface.value(ifaceName, false);
+            QFile operFile(QStringLiteral("/sys/class/net/%1/operstate").arg(ifaceName));
+            if (operFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+                const QString st = QString::fromLatin1(operFile.readAll()).trimmed();
+                if (st == QStringLiteral("up")) {
+                    linkUp = true;
+                } else if (st == QStringLiteral("down")) {
+                    linkUp = false;
+                }
+            }
+
+            NetIfInfo info;
+            info.name = ifaceName;
+            info.ip = ipv4ByIface.value(ifaceName, QStringLiteral("0.0.0.0"));
+            info.linkUp = linkUp;
+            info.rxKbps = rxKbps;
+            info.txKbps = txKbps;
+            realList.append(info);
+            if (realList.size() >= 4) {
+                break;
+            }
+        }
+        if (!realList.isEmpty()) {
+            return realList;
+        }
+    }
+#endif
     const double jitter = static_cast<double>(QRandomGenerator::global()->bounded(180)) * 0.1;
     return {
         NetIfInfo{QStringLiteral("eth0"), cfg.eth0Ip, true, 128.4 + jitter, 64.2 + jitter * 0.6},

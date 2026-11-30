@@ -6,7 +6,10 @@ TqScrollArea {
     id: page
 
     property var layerStack: null
+    property var menuHost: null
     property bool configHydrated: false
+    readonly property var canBitrateOptions: ["50000", "125000", "250000", "500000", "1000000"]
+    readonly property var uartBaudOptions: ["9600", "38400", "115200", "460800", "921600"]
     padding: 14
 
     function isValidIpv4(ip) {
@@ -19,14 +22,19 @@ TqScrollArea {
         return true
     }
 
+    function indexForOption(list, val) {
+        var idx = list.indexOf(String(val))
+        return idx >= 0 ? idx : 0
+    }
+
     function hydrateConfigFromDaemon() {
         var cfg = edgeController.config
         if (!cfg || !cfg.eth0Ip) return
         ipField.text = cfg.eth0Ip
         maskField.text = cfg.eth0Mask
         gwField.text = cfg.eth0Gateway
-        canField.text = String(cfg.can0Bitrate)
-        uartField.text = String(cfg.uart1Baud)
+        canDrop.currentIndex = indexForOption(canBitrateOptions, cfg.can0Bitrate)
+        uartDrop.currentIndex = indexForOption(uartBaudOptions, cfg.uart1Baud)
         pollField.text = String(cfg.pollIntervalMs)
         ipField.errorText = ""
         maskField.errorText = ""
@@ -45,6 +53,11 @@ TqScrollArea {
 
     Component.onCompleted: hydrateConfigFromDaemon()
 
+    Component {
+        id: keypadComp
+        TqKeypad {}
+    }
+
     // Network & Bus parameters
     TqCard {
         width: parent.width
@@ -55,16 +68,8 @@ TqScrollArea {
             anchors.fill: parent
             spacing: 10
 
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    text: "设备参数下发 (L4 → L3)"
-                    font.family: TqTheme.fontFamily
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                    color: TqTheme.textPrimary
-                }
-                Item { Layout.fillWidth: true }
+            TqSectionHeader {
+                title: "设备参数下发 (L4 → L3)"
                 TqButton {
                     text: "同步当前"
                     compact: true
@@ -90,13 +95,15 @@ TqScrollArea {
                             ipField.text,
                             maskField.text,
                             gwField.text,
-                            parseInt(canField.text) || 0,
-                            parseInt(uartField.text) || 0,
-                            parseInt(pollField.text) || 500
+                            parseInt(canDrop.currentValue, 10) || 500000,
+                            parseInt(uartDrop.currentValue, 10) || 115200,
+                            parseInt(pollField.text, 10) || 500
                         )
                     }
                 }
             }
+
+            TqDivider {}
 
             GridLayout {
                 Layout.fillWidth: true
@@ -104,11 +111,65 @@ TqScrollArea {
                 columnSpacing: 10
                 rowSpacing: 10
 
-                TqInputField { id: ipField; Layout.fillWidth: true; label: "eth0 IP"; text: "192.168.10.50"; monospace: true }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    TqInputField {
+                        id: ipField
+                        Layout.fillWidth: true
+                        label: "eth0 IP"
+                        text: "192.168.10.50"
+                        monospace: true
+                    }
+                    TqButton {
+                        text: "⌨"
+                        compact: true
+                        variant: "tonal"
+                        Layout.alignment: Qt.AlignBottom
+                        onClicked: {
+                            if (page.layerStack) {
+                                page.layerStack.push("编辑 eth0 IP", keypadComp, {
+                                    initialValue: ipField.text,
+                                    allowDot: true,
+                                    onDone: function(v) {
+                                        ipField.text = v
+                                        ipField.errorText = ""
+                                    }
+                                }, 340)
+                            }
+                        }
+                    }
+                }
+
                 TqInputField { id: maskField; Layout.fillWidth: true; label: "子网掩码"; text: "255.255.255.0"; monospace: true }
                 TqInputField { id: gwField; Layout.fillWidth: true; label: "默认网关"; text: "192.168.10.1"; monospace: true }
-                TqInputField { id: canField; Layout.fillWidth: true; label: "CAN0 波特率"; text: "500000"; monospace: true }
-                TqInputField { id: uartField; Layout.fillWidth: true; label: "UART1 波特率"; text: "115200"; monospace: true }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text { text: "CAN0 波特率"; font.family: TqTheme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium; color: TqTheme.textMuted }
+                    TqDropdown {
+                        id: canDrop
+                        Layout.fillWidth: true
+                        menuHost: page.menuHost
+                        items: page.canBitrateOptions
+                        currentIndex: 3
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text { text: "UART1 波特率"; font.family: TqTheme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium; color: TqTheme.textMuted }
+                    TqDropdown {
+                        id: uartDrop
+                        Layout.fillWidth: true
+                        menuHost: page.menuHost
+                        items: page.uartBaudOptions
+                        currentIndex: 2
+                    }
+                }
+
                 TqInputField { id: pollField; Layout.fillWidth: true; label: "采集周期 (ms)"; text: "500"; monospace: true }
             }
         }
@@ -124,13 +185,7 @@ TqScrollArea {
             anchors.fill: parent
             spacing: 8
 
-            Text {
-                text: "后台服务"
-                font.family: TqTheme.fontFamily
-                font.pixelSize: 13
-                font.weight: Font.DemiBold
-                color: TqTheme.textPrimary
-            }
+            TqSectionHeader { title: "后台服务" }
 
             Repeater {
                 model: edgeController.services
@@ -189,13 +244,7 @@ TqScrollArea {
             anchors.fill: parent
             spacing: 10
 
-            Text {
-                text: "联调与维护"
-                font.family: TqTheme.fontFamily
-                font.pixelSize: 13
-                font.weight: Font.DemiBold
-                color: TqTheme.textPrimary
-            }
+            TqSectionHeader { title: "联调与维护" }
 
             RowLayout {
                 Layout.fillWidth: true

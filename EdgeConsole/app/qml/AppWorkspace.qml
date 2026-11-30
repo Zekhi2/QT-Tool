@@ -220,9 +220,15 @@ Item {
                 LogsPage {}
                 SettingsPage {
                     layerStack: layerStack
+                    menuHost: settingsMenu
                 }
             }
         }
+    }
+
+    TqPopupMenu {
+        id: settingsMenu
+        anchors.fill: parent
     }
 
     TqPopupMenu {

@@ -16,6 +16,7 @@ set(TQ_QML_FILES
     qml/TqSlider.qml
     qml/TqScrollBar.qml
     qml/TqScrollArea.qml
+    qml/TqSearchBar.qml
     qml/TqCard.qml
     qml/TqBadge.qml
     qml/TqTextField.qml

@@ -29,11 +29,18 @@ Window {
     }
 
     Loader {
+        id: shellLoader
         anchors.fill: parent
         source: appLaunchConfig.embedded ? "EmbeddedShell.qml" : "DesktopShell.qml"
         onLoaded: {
             if (item && item.hasOwnProperty("targetWindow")) {
                 item.targetWindow = root
+            }
+        }
+        onStatusChanged: {
+            if (status === Loader.Error) {
+                console.error("Failed to load shell:", source)
+                Qt.exit(2)
             }
         }
     }

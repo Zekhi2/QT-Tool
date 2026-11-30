@@ -1,6 +1,8 @@
 #include "EdgeController.h"
 #include "EdgeProtocol.h"
 
+#include <cstdio>
+
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -11,6 +13,7 @@
 #include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQmlError>
 #include <QQmlExtensionPlugin>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -181,6 +184,17 @@ int main(int argc, char *argv[]) {
     };
     engine.rootContext()->setContextProperty(QStringLiteral("appLaunchConfig"), launchConfig);
     engine.rootContext()->setContextProperty(QStringLiteral("edgeController"), &controller);
+
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::warnings,
+        &app,
+        [](const QList<QQmlError> &warnings) {
+            for (const QQmlError &w : warnings) {
+                std::fprintf(stderr, "%s\n", qPrintable(w.toString()));
+            }
+            std::fflush(stderr);
+        });
 
     QObject::connect(
         &engine,

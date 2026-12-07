@@ -57,6 +57,7 @@ set(TQ_QML_FILES
     qml/TqPopupMenu.qml
     qml/TqPageTransition.qml
     qml/TqLayerStack.qml
+    qml/TqPanelHost.qml
     qml/TqDrawer.qml
     qml/TqBottomSheet.qml
     qml/TqSplitLayout.qml

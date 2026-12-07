@@ -15,6 +15,7 @@ Item {
 
     property real _contentShift: 0
     property real _contentOpacity: 1.0
+    property bool snapshotDuringTransition: !TqUiProfile.softwareRenderer
 
     function _syncOverlayRegistration(prevItem) {
         if (active) {
@@ -50,7 +51,10 @@ Item {
         list[nextIdx].forceActiveFocus()
     }
 
-    Component.onDestruction: TqOverlayManager.unregisterOverlay(_overlayId)
+    Component.onDestruction: {
+        box.layer.enabled = false
+        TqOverlayManager.unregisterOverlay(_overlayId)
+    }
 
     ListModel {
         id: layerModel
@@ -137,6 +141,13 @@ Item {
 
     ParallelAnimation {
         id: slideInAnim
+        onRunningChanged: {
+            if (stack.snapshotDuringTransition && !TqUiProfile.softwareRenderer) {
+                box.layer.enabled = running
+            } else if (box.layer.enabled) {
+                box.layer.enabled = false
+            }
+        }
         NumberAnimation {
             target: stack
             property: "_contentShift"

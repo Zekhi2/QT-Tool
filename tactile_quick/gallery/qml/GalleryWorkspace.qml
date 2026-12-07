@@ -189,6 +189,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             currentIndex: workspace.currentPage
+            onInteractiveBackTriggered: function(idx) { workspace.currentPage = idx }
 
             // Page 0: Base controls
             TqScrollArea {
@@ -757,6 +758,133 @@ Item {
                         }
                     }
                 }
+
+                TqCard {
+                    width: parent.width
+                    implicitHeight: colorizerCol.implicitHeight + 28
+                    ColumnLayout {
+                        id: colorizerCol
+                        anchors.fill: parent
+                        spacing: 10
+                        TqSectionHeader {
+                            title: "动态 HSV 色板与独立副窗"
+                            TqBadge {
+                                text: "WCAG " + TqTheme.contrastRatio(TqTheme.accent, TqTheme.accentText).toFixed(1) + ":1"
+                                tone: "accent"
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Repeater {
+                                model: [
+                                    { label: "Crimson", color: "#E11D48" },
+                                    { label: "Emerald", color: "#10B981" },
+                                    { label: "Cyan", color: "#06B6D4" },
+                                    { label: "Indigo", color: "#6366F1" }
+                                ]
+                                delegate: TqButton {
+                                    required property var modelData
+                                    text: modelData.label
+                                    compact: true
+                                    variant: (TqTheme.accentPreset === "custom" && String(TqTheme.customAccent).toLowerCase() === modelData.color.toLowerCase()) ? "primary" : "tonal"
+                                    onClicked: {
+                                        TqTheme.customAccent = modelData.color
+                                        TqTheme.accentPreset = "custom"
+                                    }
+                                }
+                            }
+                            TqButton {
+                                text: "默认"
+                                compact: true
+                                variant: "ghost"
+                                onClicked: TqTheme.accentPreset = "default"
+                            }
+                            Item { Layout.fillWidth: true }
+                            TqButton {
+                                text: "独立副窗 / 入栈"
+                                variant: "primary"
+                                onClicked: demoPanelHost.open()
+                            }
+                        }
+                    }
+                }
+
+                TqCard {
+                    width: parent.width
+                    implicitHeight: streamCol.implicitHeight + 28
+                    ColumnLayout {
+                        id: streamCol
+                        anchors.fill: parent
+                        spacing: 10
+                        property int nextMsgId: 7
+                        TqSectionHeader {
+                            title: "流式列表（贴底锁定与未读回底）"
+                            TqButton {
+                                text: "追加一条"
+                                compact: true
+                                variant: "primary"
+                                onClicked: {
+                                    streamModel.append({
+                                        title: "Frame #" + streamCol.nextMsgId,
+                                        meta: "can0 · OK"
+                                    })
+                                    streamCol.nextMsgId += 1
+                                }
+                            }
+                            TqButton {
+                                text: "滚至顶部"
+                                compact: true
+                                variant: "tonal"
+                                onClicked: demoStream.listView.contentY = 0
+                            }
+                        }
+                        ListModel {
+                            id: streamModel
+                            ListElement { title: "Frame #1"; meta: "can0 · OK" }
+                            ListElement { title: "Frame #2"; meta: "can0 · OK" }
+                            ListElement { title: "Frame #3"; meta: "uart1 · OK" }
+                            ListElement { title: "Frame #4"; meta: "eth0 · UP" }
+                            ListElement { title: "Frame #5"; meta: "can0 · OK" }
+                            ListElement { title: "Frame #6"; meta: "rpmsg · 12μs" }
+                        }
+                        TqStreamListView {
+                            id: demoStream
+                            Layout.fillWidth: true
+                            implicitHeight: 165
+                            stickEdge: "bottom"
+                            spacing: 4
+                            model: streamModel
+                            floatingSectionText: "LIVE · " + demoStream.count + " 条"
+                            delegate: Rectangle {
+                                required property string title
+                                required property string meta
+                                width: demoStream.listView.width
+                                height: 34
+                                radius: TqTheme.radiusSm
+                                color: TqTheme.surfaceAlt
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: title
+                                        font.family: TqTheme.monoFontFamily
+                                        font.pixelSize: TqTheme.sp(12)
+                                        color: TqTheme.textPrimary
+                                    }
+                                    Text {
+                                        text: meta
+                                        font.family: TqTheme.monoFontFamily
+                                        font.pixelSize: TqTheme.sp(12)
+                                        color: TqTheme.accent
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -850,6 +978,41 @@ Item {
             TqListItem { Layout.fillWidth: true; title: "重置采样缓存"; showChevron: true; onClicked: { demoSheet.close(); toastHost.show("缓存已清理", "accent") } }
             Item { Layout.fillHeight: true }
         }
+    }
+
+    Component {
+        id: panelDemoComp
+        ColumnLayout {
+            property var panelHost: null
+            property var toastHost: null
+            spacing: 12
+            TqListItem { Layout.fillWidth: true; avatarGlyph: "P"; title: "SeparatePanel Host"; valueText: (panelHost && panelHost.detached && !TqUiProfile.embedded) ? "独立窗口" : "主窗入栈"; badgeText: "OK"; badgeTone: "ok" }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                Item { Layout.fillWidth: true }
+                TqButton {
+                    visible: !TqUiProfile.embedded
+                    text: (panelHost && panelHost.detached) ? "切回主窗入栈" : "拆出独立窗口"
+                    variant: "tonal"
+                    onClicked: if (panelHost) panelHost.toggleDetach()
+                }
+                TqButton {
+                    text: "关闭"
+                    variant: "primary"
+                    onClicked: if (panelHost) panelHost.close()
+                }
+            }
+        }
+    }
+
+    TqPanelHost {
+        id: demoPanelHost
+        title: "双宿主面板"
+        panelWidth: 440
+        panelHeight: 240
+        layerStack: layerStack
+        contentComponent: panelDemoComp
     }
 
     TqLayerStack {

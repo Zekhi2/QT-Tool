@@ -38,7 +38,7 @@ set_source_files_properties(qml_app/components/AppTitleBar.qml PROPERTIES
     QT_RESOURCE_ALIAS AppTitleBar.qml
 )
 qt_add_qml_module(SrtRenamerQml
-    URI SrtRenamerQml
+    URI SrtRenamerQmlApp
     VERSION 1.0
     SOURCES
         qml_app/SrtController.h

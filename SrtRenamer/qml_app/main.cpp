@@ -36,7 +36,7 @@ int main(int argc, char *argv[]) {
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection
     );
-    engine.loadFromModule(QStringLiteral("SrtRenamerQml"), QStringLiteral("Main"));
+    engine.loadFromModule(QStringLiteral("SrtRenamerQmlApp"), QStringLiteral("Main"));
 
     return app.exec();
 }

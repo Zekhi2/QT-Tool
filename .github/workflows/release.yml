@@ -115,7 +115,11 @@ jobs:
       - name: Package Linux x64 Binaries
         shell: bash
         run: |
-          TAG="${GITHUB_REF_NAME:-dev-${GITHUB_SHA:0:7}}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="dev-${GITHUB_SHA:0:7}"
+          fi
           mkdir -p out/linux-x64 out/artifacts
           cmake --install build --prefix out/linux-x64
           tar -czf "out/artifacts/tools-${TAG}-linux-x64.tar.gz" -C out/linux-x64 .

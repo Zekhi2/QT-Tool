@@ -210,6 +210,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 currentIndex: workspace.currentPage
+                onInteractiveBackTriggered: function(idx) { workspace.currentPage = idx }
 
                 OverviewPage {
                     quickMenu: pollQuickMenu

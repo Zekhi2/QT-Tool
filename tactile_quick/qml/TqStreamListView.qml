@@ -91,6 +91,28 @@ Item {
         scrollToLatest(animated)
     }
 
+    function _handleCountUpdate(newCount) {
+        var delta = newCount - root._prevCount
+        root._prevCount = newCount
+        if (delta > 0) {
+            if (root.autoStickBottom && root.stickyBottom) {
+                root._suppressStickyCheck = true
+                Qt.callLater(function() {
+                    if (root.autoStickBottom && root.stickyBottom) {
+                        root.scrollToLatest(false)
+                    } else {
+                        root._suppressStickyCheck = false
+                    }
+                })
+            } else if (!root.stickyBottom) {
+                root.unreadCount += delta
+            }
+        } else if (newCount === 0) {
+            root.unreadCount = 0
+            root.stickyBottom = true
+        }
+    }
+
     NumberAnimation {
         id: scrollAnim
         target: list
@@ -108,23 +130,19 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: TqScrollBar {}
 
-        onCountChanged: {
-            var delta = count - root._prevCount
-            root._prevCount = count
-            if (delta > 0) {
-                if (root.autoStickBottom && root.stickyBottom) {
-                    root._suppressStickyCheck = true
-                    Qt.callLater(function() {
-                        if (root.autoStickBottom && root.stickyBottom) {
-                            root.scrollToLatest(false)
-                        } else {
-                            root._suppressStickyCheck = false
-                        }
-                    })
-                } else if (!root.stickyBottom) {
-                    root.unreadCount += delta
-                }
-            } else if (count === 0) {
+        Component.onCompleted: root._prevCount = count
+        onModelChanged: root._prevCount = count
+        onCountChanged: root._handleCountUpdate(count)
+
+        Connections {
+            target: (list.model && typeof list.model === "object") ? list.model : null
+            ignoreUnknownSignals: true
+            function onRowsInserted(parent, first, last) {
+                var added = Math.max(0, last - first + 1)
+                root._handleCountUpdate(root._prevCount + added)
+            }
+            function onModelReset() {
+                root._prevCount = list.count
                 root.unreadCount = 0
                 root.stickyBottom = true
             }

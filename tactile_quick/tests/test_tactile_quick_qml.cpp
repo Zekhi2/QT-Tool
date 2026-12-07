@@ -325,6 +325,113 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    // 9. Verify dynamic HSV colorizer & WCAG contrast helpers
+    {
+        std::unique_ptr<QObject> colObj;
+        const QByteArray colProbe =
+            "import QtQuick\n"
+            "import TactileQuick\n"
+            "Item {\n"
+            "    property bool customChanged: false\n"
+            "    property bool wcagDarkOk: false\n"
+            "    property bool wcagLightOk: false\n"
+            "    property bool tokensOk: false\n"
+            "    Component.onCompleted: {\n"
+            "        var baseAccent = String(TqTheme.accent)\n"
+            "        TqTheme.customAccent = '#E11D48'\n"
+            "        TqTheme.accentPreset = 'custom'\n"
+            "        customChanged = !Qt.colorEqual(TqTheme.accent, baseAccent)\n"
+            "        var t = TqTheme.deriveAccentTokens('#E11D48', true)\n"
+            "        tokensOk = (TqTheme.contrastRatio(t.accent, t.onAccent) >= 3.0)\n"
+            "        wcagDarkOk = (TqTheme.contrastTextFor('#101218') === '#FFFFFF' || Qt.colorEqual(TqTheme.contrastTextFor('#101218'), '#FFFFFF'))\n"
+            "        wcagLightOk = (TqTheme.contrastTextFor('#F5F7FA') === '#0E1117' || Qt.colorEqual(TqTheme.contrastTextFor('#F5F7FA'), '#0E1117'))\n"
+            "        TqTheme.accentPreset = 'default'\n"
+            "        TqTheme.customAccent = 'transparent'\n"
+            "    }\n"
+            "}\n";
+        if (instantiateProbe(engine, "qrc:/test/ColorizerProbe.qml", colProbe, colObj)) {
+            expect(colObj->property("customChanged").toBool(),
+                   QStringLiteral("TqTheme.customAccent should update TqTheme.accent when preset='custom'"));
+            expect(colObj->property("tokensOk").toBool(),
+                   QStringLiteral("TqTheme.deriveAccentTokens should maintain WCAG contrast >= 3.0"));
+            expect(colObj->property("wcagDarkOk").toBool(),
+                   QStringLiteral("TqTheme.contrastTextFor dark bg should pick white"));
+            expect(colObj->property("wcagLightOk").toBool(),
+                   QStringLiteral("TqTheme.contrastTextFor light bg should pick dark"));
+        }
+    }
+
+    // 10. Verify TqStreamListView.computeScrollTo math, bottom/top modes, TqFloatingSectionPill & TqPanelHost
+    {
+        std::unique_ptr<QObject> streamObj;
+        const QByteArray streamProbe =
+            "import QtQuick\n"
+            "import TactileQuick\n"
+            "Item {\n"
+            "    property bool visibleUnchanged: false\n"
+            "    property bool downShiftOk: false\n"
+            "    property bool upShiftOk: false\n"
+            "    property bool unreadTopOk: false\n"
+            "    property bool panelStackOk: false\n"
+            "    ListModel {\n"
+            "        id: sm\n"
+            "        ListElement { title: 'A' }\n"
+            "        ListElement { title: 'B' }\n"
+            "        ListElement { title: 'C' }\n"
+            "        ListElement { title: 'D' }\n"
+            "        ListElement { title: 'E' }\n"
+            "        ListElement { title: 'F' }\n"
+            "    }\n"
+            "    TqStreamListView {\n"
+            "        id: svBottom\n"
+            "        width: 240; height: 100\n"
+            "        stickEdge: 'bottom'\n"
+            "        model: sm\n"
+            "        delegate: Item { width: 240; height: 40 }\n"
+            "    }\n"
+            "    TqStreamListView {\n"
+            "        id: svTop\n"
+            "        width: 240; height: 100\n"
+            "        stickEdge: 'top'\n"
+            "        model: sm\n"
+            "        delegate: Item { width: 240; height: 40 }\n"
+            "    }\n"
+            "    TqFloatingSectionPill {\n"
+            "        targetView: svBottom.listView\n"
+            "        text: 'Section'\n"
+            "    }\n"
+            "    TqLayerStack { id: ls; width: 400; height: 300 }\n"
+            "    Component { id: pc; Item { property var panelHost: null } }\n"
+            "    TqPanelHost { id: ph; title: 'P'; layerStack: ls; contentComponent: pc }\n"
+            "    Component.onCompleted: {\n"
+            "        svBottom.listView.contentY = 40\n"
+            "        visibleUnchanged = (svBottom.computeScrollTo(60, 90, 10) === 40)\n"
+            "        downShiftOk = (svBottom.computeScrollTo(150, 180, 10) === 90)\n"
+            "        svBottom.listView.contentY = 80\n"
+            "        upShiftOk = (svBottom.computeScrollTo(20, 50, 10) === 10)\n"
+            "        svTop.listView.contentY = 80\n"
+            "        svTop.stickyBottom = false\n"
+            "        sm.insert(0, { title: 'NEW' })\n"
+            "        unreadTopOk = (svTop.unreadCount === 1)\n"
+            "        ph.openInStack()\n"
+            "        panelStackOk = (ph.opened && ls.depth === 1)\n"
+            "        ph.close()\n"
+            "    }\n"
+            "}\n";
+        if (instantiateProbe(engine, "qrc:/test/StreamPanelProbe.qml", streamProbe, streamObj)) {
+            expect(streamObj->property("visibleUnchanged").toBool(),
+                   QStringLiteral("computeScrollTo should not move when item is already in viewport"));
+            expect(streamObj->property("downShiftOk").toBool(),
+                   QStringLiteral("computeScrollTo should scroll down minimally"));
+            expect(streamObj->property("upShiftOk").toBool(),
+                   QStringLiteral("computeScrollTo should scroll up minimally"));
+            expect(streamObj->property("unreadTopOk").toBool(),
+                   QStringLiteral("TqStreamListView stickEdge='top' should count unread when scrolled away"));
+            expect(streamObj->property("panelStackOk").toBool(),
+                   QStringLiteral("TqPanelHost openInStack should push onto TqLayerStack"));
+        }
+    }
+
     if (g_failures > 0) {
         std::cerr << g_failures << " TactileQuick QML test(s) failed." << std::endl;
         return 1;

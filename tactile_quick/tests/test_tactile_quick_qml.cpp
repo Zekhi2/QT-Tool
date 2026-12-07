@@ -255,6 +255,33 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    // 7. Verify TqPageTransition shows page 0 immediately on initial load
+    {
+        std::unique_ptr<QObject> ptObj;
+        const QByteArray ptProbe =
+            "import QtQuick\n"
+            "import TactileQuick\n"
+            "Item {\n"
+            "    property bool p0Vis: false\n"
+            "    property bool p1Vis: true\n"
+            "    TqPageTransition {\n"
+            "        width: 400; height: 300\n"
+            "        Item { id: p0 }\n"
+            "        Item { id: p1 }\n"
+            "    }\n"
+            "    Component.onCompleted: {\n"
+            "        p0Vis = p0.visible\n"
+            "        p1Vis = p1.visible\n"
+            "    }\n"
+            "}\n";
+        if (instantiateProbe(engine, "qrc:/test/PageTransitionProbe.qml", ptProbe, ptObj)) {
+            expect(ptObj->property("p0Vis").toBool(),
+                   QStringLiteral("TqPageTransition page 0 must be visible initially"));
+            expect(!ptObj->property("p1Vis").toBool(),
+                   QStringLiteral("TqPageTransition page 1 must be hidden initially"));
+        }
+    }
+
     if (g_failures > 0) {
         std::cerr << g_failures << " TactileQuick QML test(s) failed." << std::endl;
         return 1;

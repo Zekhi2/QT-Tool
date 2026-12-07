@@ -34,9 +34,8 @@ Item {
     }
 
     function syncImmediate() {
-        var list = contentHost.children
+        var list = _pageItems()
         for (var i = 0; i < list.length; ++i) {
-            if (list[i] === outScrim) continue
             _resetItem(list[i], i === currentIndex, i === currentIndex ? 1 : 0)
         }
         outScrim.visible = false

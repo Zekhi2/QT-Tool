@@ -35,9 +35,14 @@ Item {
     Component.onCompleted: syncImmediate()
     Component.onDestruction: _clearAllSnapshots()
 
+    readonly property bool _canSnapshot: snapshotDuringTransition
+                                         && !TqUiProfile.softwareRenderer
+                                         && GraphicsInfo.api !== GraphicsInfo.Software
+                                         && GraphicsInfo.api !== GraphicsInfo.Unknown
+
     function _setSnapshot(item, on) {
         if (!item) return
-        if (on && snapshotDuringTransition && !TqUiProfile.softwareRenderer) {
+        if (on && _canSnapshot) {
             item.layer.enabled = true
         } else if (item.layer.enabled) {
             item.layer.enabled = false

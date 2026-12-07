@@ -33,6 +33,8 @@ set(TQ_QML_FILES
     qml/TqTable.qml
     qml/TqTextField.qml
     qml/TqInputField.qml
+    qml/TqTextArea.qml
+    qml/TqMaskedInput.qml
     qml/TqPasswordField.qml
     qml/TqNumberInput.qml
     qml/TqSearchBar.qml
@@ -42,6 +44,7 @@ set(TQ_QML_FILES
     qml/TqPillTabs.qml
     qml/TqFolderTabs.qml
     qml/TqDropdown.qml
+    qml/TqComboBox.qml
     qml/TqSideNavButton.qml
     qml/TqSlideCollapse.qml
     qml/TqFollowSlideWrap.qml

@@ -94,7 +94,7 @@ Item {
 
                     TqIconButton {
                         id: menuBtn
-                        glyph: "☰"
+                        iconName: "menu"
                         variant: "ghost"
                         onClicked: {
                             var pt = menuBtn.mapToItem(galleryMenu, 0, menuBtn.height + 4)
@@ -106,7 +106,7 @@ Item {
                         Layout.fillWidth: true
                         text: "TactileQuick"
                         font.family: TqTheme.fontFamily
-                        font.pixelSize: 14
+                        font.pixelSize: TqTheme.sp(14)
                         font.weight: Font.DemiBold
                         color: TqTheme.textPrimary
                         elide: Text.ElideRight
@@ -115,7 +115,7 @@ Item {
 
                 TqSideNavButton {
                     Layout.fillWidth: true
-                    glyph: "◉"
+                    iconName: "grid"
                     text: "基础控件"
                     active: workspace.currentPage === 0
                     onClicked: workspace.currentPage = 0
@@ -123,7 +123,7 @@ Item {
 
                 TqSideNavButton {
                     Layout.fillWidth: true
-                    glyph: "⇄"
+                    iconName: "swap"
                     text: "导航与菜单"
                     active: workspace.currentPage === 1
                     onClicked: workspace.currentPage = 1
@@ -131,7 +131,7 @@ Item {
 
                 TqSideNavButton {
                     Layout.fillWidth: true
-                    glyph: "⌨"
+                    iconName: "keyboard"
                     text: "表单与输入"
                     active: workspace.currentPage === 2
                     onClicked: workspace.currentPage = 2
@@ -139,7 +139,7 @@ Item {
 
                 TqSideNavButton {
                     Layout.fillWidth: true
-                    glyph: "☰"
+                    iconName: "list"
                     text: "弹层与重排"
                     badgeCount: 2
                     badgeTone: "accent"
@@ -149,10 +149,18 @@ Item {
 
                 TqSideNavButton {
                     Layout.fillWidth: true
-                    glyph: "◈"
+                    iconName: "bolt"
                     text: "仪表与压测"
                     active: workspace.currentPage === 4
                     onClicked: workspace.currentPage = 4
+                }
+
+                TqSideNavButton {
+                    Layout.fillWidth: true
+                    iconName: "sliders"
+                    text: "高级组件"
+                    active: workspace.currentPage === 5
+                    onClicked: workspace.currentPage = 5
                 }
 
                 Item { Layout.fillHeight: true }
@@ -247,9 +255,9 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 10
-                            TqIconButton { glyph: "⚙"; variant: "tonal"; onClicked: toastHost.show("图标按钮", "accent") }
-                            TqIconButton { glyph: "⇄"; text: "总线"; variant: "tonal"; onClicked: workspace.currentPage = 1 }
-                            TqIconButton { glyph: "◈"; text: "压测"; variant: "primary"; onClicked: workspace.currentPage = 4 }
+                            TqIconButton { iconName: "settings"; variant: "tonal"; onClicked: toastHost.show("图标按钮", "accent") }
+                            TqIconButton { iconName: "swap"; text: "总线"; variant: "tonal"; onClicked: workspace.currentPage = 1 }
+                            TqIconButton { iconName: "bolt"; text: "压测"; variant: "primary"; onClicked: workspace.currentPage = 4 }
                             Item { Layout.fillWidth: true }
                             TqDropdown {
                                 menuHost: sharedMenu
@@ -556,6 +564,200 @@ Item {
                     }
                 }
             }
+
+            // Page 5: P0 & P1 Advanced Components
+            TqScrollArea {
+                padding: 16
+
+                TqCard {
+                    width: parent.width
+                    implicitHeight: advFormCol.implicitHeight + 28
+                    ColumnLayout {
+                        id: advFormCol
+                        anchors.fill: parent
+                        spacing: 12
+                        TqSectionHeader { title: "高级输入与标签选择" }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            TqMaskedInput {
+                                Layout.fillWidth: true
+                                preset: "ipv4"
+                                label: "IPv4 地址"
+                                text: "192.168.10.50"
+                            }
+                            TqMaskedInput {
+                                Layout.fillWidth: true
+                                preset: "mac"
+                                label: "MAC 地址"
+                                text: "AA:BB:CC:DD:EE:FF"
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            TqComboBox {
+                                Layout.fillWidth: true
+                                label: "单选节点"
+                                items: ["can0 · 500kbps", "can1 · 250kbps", "uart1 · 115200", "eth0 · 1000M"]
+                                currentIndex: 0
+                            }
+                            TqComboBox {
+                                Layout.fillWidth: true
+                                label: "多选通道"
+                                multiSelect: true
+                                items: [
+                                    { label: "CAN0", value: "can0" },
+                                    { label: "UART1", value: "uart1" },
+                                    { label: "RPMSG", value: "rpmsg" },
+                                    { label: "GMAC", value: "gmac" }
+                                ]
+                                selectedValues: ["can0", "rpmsg"]
+                            }
+                        }
+                        TqTextArea {
+                            Layout.fillWidth: true
+                            label: "指令备注"
+                            placeholderText: "支持 Ctrl+Enter 提交..."
+                            maxLength: 120
+                            onSubmitted: toastHost.show("已提交备注", "ok")
+                        }
+                    }
+                }
+
+                TqCard {
+                    width: parent.width
+                    implicitHeight: advOverlayCol.implicitHeight + 28
+                    ColumnLayout {
+                        id: advOverlayCol
+                        anchors.fill: parent
+                        spacing: 12
+                        TqSectionHeader { title: "抽屉、底部表、滑动操作与骨架屏" }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            TqButton { text: "右侧抽屉"; variant: "primary"; onClicked: demoDrawer.open() }
+                            TqButton { text: "底部动作表"; variant: "tonal"; onClicked: demoSheet.open() }
+                            TqButton { text: "撤销倒计时 Toast"; variant: "tonal"; onClicked: toastHost.show("已归档 2 条日志", "warn", 4000, "撤销", "undo_archive") }
+                        }
+                        TqSwipeItem {
+                            Layout.fillWidth: true
+                            leftActions: [{ id: "pin", label: "置顶", iconName: "pin", tone: "accent" }]
+                            rightActions: [
+                                { id: "archive", label: "归档", iconName: "archive", tone: "warn" },
+                                { id: "delete", label: "删除", iconName: "trash", tone: "danger" }
+                            ]
+                            onActionTriggered: function(aid) { toastHost.show("滑动动作: " + aid, "accent") }
+                            TqListItem {
+                                anchors.fill: parent
+                                avatarGlyph: "S"
+                                title: "向左或向右滑动此行"
+                                valueText: "SwipeItem"
+                                showChevron: true
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+                            TqSkeleton { shape: "circle"; implicitWidth: 40; implicitHeight: 40 }
+                            TqSkeleton { Layout.fillWidth: true; shape: "text"; lines: 2 }
+                        }
+                    }
+                }
+
+                TqCard {
+                    width: parent.width
+                    implicitHeight: advTableCol.implicitHeight + 28
+                    ColumnLayout {
+                        id: advTableCol
+                        anchors.fill: parent
+                        spacing: 10
+                        TqSectionHeader {
+                            title: "多选表格与高亮筛选"
+                            TqSearchBar {
+                                id: tableHighlightSearch
+                                implicitWidth: 180
+                                placeholderText: "高亮..."
+                            }
+                        }
+                        TqTable {
+                            Layout.fillWidth: true
+                            implicitHeight: 190
+                            multiSelect: true
+                            highlightText: tableHighlightSearch.text
+                            batchActions: [
+                                { id: "ack", label: "确认", tone: "primary" },
+                                { id: "del", label: "清除", tone: "danger" }
+                            ]
+                            columns: [
+                                { key: "node", title: "节点", width: 90, mono: true },
+                                { key: "proto", title: "协议", width: 90, mono: true },
+                                { key: "detail", title: "详情" }
+                            ]
+                            rows: [
+                                { node: "can0", proto: "CAN-FD", detail: "Bus load 32% nominal" },
+                                { node: "uart1", proto: "Modbus", detail: "Slave 0x04 timeout" },
+                                { node: "eth0", proto: "GMAC", detail: "Link 1000Mbps full" }
+                            ]
+                            onBatchActionTriggered: function(aid, indices) {
+                                toastHost.show(aid + " (" + indices.length + ")", "ok")
+                            }
+                        }
+                    }
+                }
+
+                TqCard {
+                    width: parent.width
+                    implicitHeight: splitPreviewCol.implicitHeight + 28
+                    ColumnLayout {
+                        id: splitPreviewCol
+                        anchors.fill: parent
+                        spacing: 10
+                        TqSectionHeader {
+                            title: "自适应分栏壳层"
+                            TqButton {
+                                text: demoSplit.inspectorOpen ? "隐藏详情栏" : "展开详情栏"
+                                compact: true
+                                variant: "tonal"
+                                onClicked: demoSplit.inspectorOpen = !demoSplit.inspectorOpen
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 150
+                            radius: TqTheme.radiusMd
+                            border.width: 1
+                            border.color: TqTheme.outline
+                            clip: true
+
+                            TqSplitLayout {
+                                id: demoSplit
+                                anchors.fill: parent
+                                sidebarWidth: 150
+                                minSidebarWidth: 120
+                                maxSidebarWidth: 220
+                                inspectorWidth: 160
+                                wideBreakpoint: 540
+                                compactBreakpoint: 380
+                                sidebarData: ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    Text { text: "Sidebar (" + demoSplit.layoutMode + ")"; font.family: TqTheme.monoFontFamily; font.pixelSize: TqTheme.sp(12); color: TqTheme.textMuted }
+                                    Item { Layout.fillHeight: true }
+                                }
+                                mainData: Item {
+                                    anchors.fill: parent
+                                    Text { anchors.centerIn: parent; text: "Main Workspace"; font.family: TqTheme.fontFamily; font.pixelSize: TqTheme.sp(13); color: TqTheme.textPrimary }
+                                }
+                                inspectorData: Item {
+                                    anchors.fill: parent
+                                    Text { anchors.centerIn: parent; text: "Inspector"; font.family: TqTheme.monoFontFamily; font.pixelSize: TqTheme.sp(12); color: TqTheme.accent }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -596,17 +798,18 @@ Item {
         anchors.fill: parent
         menuWidth: 210
         subMenuWidth: 185
-        footerText: "TactileQuick 1.0"
+        footerText: "TactileQuick 2.0"
         items: [
-            { label: "深色模式", icon: TqTheme.darkMode ? "☀" : "☾", toggle: true, checked: TqTheme.darkMode, value: "dark" },
-            { label: "精简动效", icon: "⚡", toggle: true, checked: TqMotion.reduceAnimations, value: "motion" },
+            { label: "深色模式", iconName: TqTheme.darkMode ? "sun" : "moon", toggle: true, checked: TqTheme.darkMode, value: "dark" },
+            { label: "精简动效", iconName: "bolt", toggle: true, checked: TqMotion.reduceAnimations, value: "motion" },
             { type: "separator" },
             {
                 label: "更多",
-                icon: "⋮",
+                iconName: "more",
                 submenu: [
-                    { label: "跳到压测页", icon: "◈", value: "goto_bench" },
-                    { label: "触发 Toast", icon: "★", value: "demo_toast" }
+                    { label: "跳到压测页", iconName: "bolt", value: "goto_bench" },
+                    { label: "高级组件页", iconName: "sliders", value: "goto_adv" },
+                    { label: "触发 Toast", iconName: "star", value: "demo_toast" }
                 ]
             }
         ]
@@ -614,7 +817,38 @@ Item {
             if (val === "dark") TqTheme.darkMode = !TqTheme.darkMode
             else if (val === "motion") TqMotion.reduceAnimations = !TqMotion.reduceAnimations
             else if (val === "goto_bench") workspace.currentPage = 4
+            else if (val === "goto_adv") workspace.currentPage = 5
             else if (val === "demo_toast") toastHost.show("来自级联菜单", "accent")
+        }
+    }
+
+    TqDrawer {
+        id: demoDrawer
+        anchors.fill: parent
+        title: "节点详情抽屉"
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 12
+            TqListItem { Layout.fillWidth: true; avatarGlyph: "T"; title: "T153-Node"; valueText: "ONLINE"; badgeText: "OK"; badgeTone: "ok" }
+            TqMaskedInput { Layout.fillWidth: true; preset: "ipv4"; label: "管理 IP"; text: "192.168.10.50" }
+            Item { Layout.fillHeight: true }
+            TqButton { Layout.fillWidth: true; text: "关闭"; variant: "tonal"; onClicked: demoDrawer.close() }
+        }
+    }
+
+    TqBottomSheet {
+        id: demoSheet
+        anchors.fill: parent
+        title: "快捷操作"
+        sheetHeight: 240
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 10
+            TqListItem { Layout.fillWidth: true; title: "导出诊断包"; showChevron: true; onClicked: { demoSheet.close(); toastHost.show("开始导出", "ok") } }
+            TqListItem { Layout.fillWidth: true; title: "重置采样缓存"; showChevron: true; onClicked: { demoSheet.close(); toastHost.show("缓存已清理", "accent") } }
+            Item { Layout.fillHeight: true }
         }
     }
 

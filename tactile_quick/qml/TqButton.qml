@@ -8,6 +8,9 @@ T.Button {
     property string variant: "tonal"
     property bool compact: false
 
+    Accessible.role: Accessible.Button
+    Accessible.name: text
+
     hoverEnabled: TqUiProfile.hasHover
     implicitHeight: compact ? Math.max(28, TqUiProfile.touchMinHeight - 6) : TqUiProfile.touchMinHeight
     implicitWidth: Math.max(compact ? 60 : 80, contentItem.implicitWidth + leftPadding + rightPadding)
@@ -17,7 +20,7 @@ T.Button {
     bottomPadding: 4
 
     font.family: TqTheme.fontFamily
-    font.pixelSize: compact ? 12 : 13
+    font.pixelSize: compact ? TqTheme.sp(12) : TqTheme.sp(13)
     font.weight: Font.Medium
 
     scale: (down && enabled) ? 0.98 : 1.0
@@ -25,7 +28,11 @@ T.Button {
         NumberAnimation { duration: TqTheme.animFast; easing.type: Easing.OutCubic }
     }
 
-    onPressed: ripple.trigger(pressX, pressY)
+    Keys.onPressed: TqOverlayManager.markKeyboardNav()
+    onPressed: {
+        TqOverlayManager.markPointerNav()
+        ripple.trigger(pressX, pressY)
+    }
     onReleased: ripple.release()
     onCanceled: ripple.release()
 
@@ -65,6 +72,10 @@ T.Button {
         TqRipple {
             id: ripple
             anchors.fill: parent
+        }
+
+        TqFocusRing {
+            target: control
         }
     }
 

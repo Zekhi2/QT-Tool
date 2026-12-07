@@ -35,7 +35,7 @@ ColumnLayout {
         visible: root.label.length > 0
         text: root.label
         font.family: TqTheme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: TqTheme.sp(12)
         font.weight: Font.Medium
         color: TqTheme.textMuted
     }
@@ -55,11 +55,11 @@ ColumnLayout {
             anchors.margins: 3
             spacing: 4
 
-            TqButton {
-                text: "−"
-                compact: true
+            TqIconButton {
+                iconName: "minus"
                 variant: "ghost"
                 implicitWidth: 32
+                implicitHeight: Math.max(28, TqUiProfile.touchMinHeight - 6)
                 enabled: root.enabled && root.value > root.minValue
                 onClicked: root.applyValue(root.value - root.step)
             }
@@ -71,10 +71,12 @@ ColumnLayout {
                 horizontalAlignment: TextInput.AlignHCenter
                 verticalAlignment: TextInput.AlignVCenter
                 font.family: TqTheme.monoFontFamily
-                font.pixelSize: 13
+                font.pixelSize: TqTheme.sp(13)
                 font.weight: Font.Medium
                 color: root.enabled ? TqTheme.textPrimary : TqTheme.textDisabled
                 text: Number(root.value).toFixed(root.decimals)
+                selectionColor: TqTheme.selectionBg
+                selectedTextColor: TqTheme.selectionText
                 background: null
                 selectByMouse: !TqUiProfile.touchOnly
                 onEditingFinished: {
@@ -90,16 +92,16 @@ ColumnLayout {
                 visible: root.unit.length > 0
                 text: root.unit
                 font.family: TqTheme.monoFontFamily
-                font.pixelSize: 12
+                font.pixelSize: TqTheme.sp(12)
                 color: TqTheme.textMuted
                 Layout.rightMargin: 2
             }
 
-            TqButton {
-                text: "+"
-                compact: true
+            TqIconButton {
+                iconName: "plus"
                 variant: "ghost"
                 implicitWidth: 32
+                implicitHeight: Math.max(28, TqUiProfile.touchMinHeight - 6)
                 enabled: root.enabled && root.value < root.maxValue
                 onClicked: root.applyValue(root.value + root.step)
             }

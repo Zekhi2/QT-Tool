@@ -26,10 +26,9 @@ Rectangle {
         anchors.rightMargin: 8
         spacing: 6
 
-        Text {
-            text: "⌕"
-            font.family: TqTheme.fontFamily
-            font.pixelSize: 15
+        TqIcon {
+            name: "search"
+            size: TqTheme.sp(16)
             color: input.activeFocus ? TqTheme.accent : TqTheme.textMuted
             Behavior on color { ColorAnimation { duration: TqMotion.fast } }
         }
@@ -40,11 +39,11 @@ Rectangle {
             Layout.fillHeight: true
             hoverEnabled: TqUiProfile.hasHover
             font.family: TqTheme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: TqTheme.sp(13)
             color: TqTheme.textPrimary
             placeholderTextColor: TqTheme.textMuted
-            selectionColor: TqTheme.accentSoft
-            selectedTextColor: TqTheme.textPrimary
+            selectionColor: TqTheme.selectionBg
+            selectedTextColor: TqTheme.selectionText
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: !TqUiProfile.touchOnly
             background: null
@@ -84,13 +83,13 @@ Rectangle {
                        : ((clearBtn.hovered && TqUiProfile.hasHover) ? TqTheme.surfaceHover : "transparent")
             }
 
-            contentItem: Text {
-                text: "✕"
-                font.family: TqTheme.fontFamily
-                font.pixelSize: 12
-                color: TqTheme.textMuted
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            contentItem: Item {
+                TqIcon {
+                    anchors.centerIn: parent
+                    name: "close"
+                    size: TqTheme.sp(13)
+                    color: TqTheme.textMuted
+                }
             }
         }
     }

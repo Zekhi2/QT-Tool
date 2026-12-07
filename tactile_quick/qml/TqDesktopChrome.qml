@@ -61,7 +61,7 @@ Rectangle {
         Text {
             text: bar.title
             font.family: TqTheme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: TqTheme.sp(13)
             font.weight: Font.DemiBold
             color: TqTheme.textPrimary
             Layout.leftMargin: 4
@@ -86,13 +86,13 @@ Rectangle {
                 radius: TqTheme.radiusSm
                 color: themeBtn.hovered ? TqTheme.surfaceHover : "transparent"
             }
-            contentItem: Text {
-                text: TqTheme.darkMode ? "☀" : "☾"
-                font.family: TqTheme.fontFamily
-                font.pixelSize: 14
-                color: TqTheme.textPrimary
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            contentItem: Item {
+                TqIcon {
+                    anchors.centerIn: parent
+                    name: TqTheme.darkMode ? "sun" : "moon"
+                    size: TqTheme.sp(16)
+                    color: TqTheme.textPrimary
+                }
             }
         }
 
@@ -112,12 +112,13 @@ Rectangle {
                 radius: TqTheme.radiusSm
                 color: minBtn.hovered ? TqTheme.surfaceHover : "transparent"
             }
-            contentItem: Text {
-                text: "─"
-                font.pixelSize: 11
-                color: TqTheme.textPrimary
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            contentItem: Item {
+                TqIcon {
+                    anchors.centerIn: parent
+                    name: "minimize"
+                    size: TqTheme.sp(15)
+                    color: TqTheme.textPrimary
+                }
             }
         }
 
@@ -137,12 +138,13 @@ Rectangle {
                 radius: TqTheme.radiusSm
                 color: maxBtn.hovered ? TqTheme.surfaceHover : "transparent"
             }
-            contentItem: Text {
-                text: bar.targetWindow.visibility === Window.Maximized ? "❐" : "□"
-                font.pixelSize: 12
-                color: TqTheme.textPrimary
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            contentItem: Item {
+                TqIcon {
+                    anchors.centerIn: parent
+                    name: (bar.targetWindow && bar.targetWindow.visibility === Window.Maximized) ? "restore" : "maximize"
+                    size: TqTheme.sp(15)
+                    color: TqTheme.textPrimary
+                }
             }
         }
 
@@ -156,12 +158,13 @@ Rectangle {
                 radius: TqTheme.radiusSm
                 color: closeBtn.hovered ? TqTheme.danger : "transparent"
             }
-            contentItem: Text {
-                text: "✕"
-                font.pixelSize: 12
-                color: closeBtn.hovered ? TqTheme.accentText : TqTheme.textPrimary
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            contentItem: Item {
+                TqIcon {
+                    anchors.centerIn: parent
+                    name: "close"
+                    size: TqTheme.sp(15)
+                    color: closeBtn.hovered ? TqTheme.accentText : TqTheme.textPrimary
+                }
             }
         }
     }

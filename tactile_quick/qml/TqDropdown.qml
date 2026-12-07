@@ -23,11 +23,18 @@ T.AbstractButton {
 
     signal activated(int index, var value)
 
+    Accessible.role: Accessible.ComboBox
+    Accessible.name: currentLabel
+
     hoverEnabled: TqUiProfile.hasHover
     implicitHeight: TqUiProfile.touchMinHeight
     implicitWidth: 160
 
-    onPressed: ripple.trigger(pressX, pressY)
+    Keys.onPressed: TqOverlayManager.markKeyboardNav()
+    onPressed: {
+        TqOverlayManager.markPointerNav()
+        ripple.trigger(pressX, pressY)
+    }
     onReleased: ripple.release()
     onCanceled: ripple.release()
     onClicked: {
@@ -86,6 +93,10 @@ T.AbstractButton {
             id: ripple
             anchors.fill: parent
         }
+
+        TqFocusRing {
+            target: control
+        }
     }
 
     contentItem: RowLayout {
@@ -98,15 +109,14 @@ T.AbstractButton {
             Layout.fillWidth: true
             text: control.currentLabel
             font.family: TqTheme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: TqTheme.sp(13)
             color: control.enabled ? TqTheme.textPrimary : TqTheme.textDisabled
             elide: Text.ElideRight
         }
 
-        Text {
-            text: "▾"
-            font.family: TqTheme.fontFamily
-            font.pixelSize: 12
+        TqIcon {
+            name: "chevron-down"
+            size: TqTheme.sp(15)
             color: TqTheme.textMuted
             rotation: control._waiting ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: TqMotion.normal; easing.type: Easing.OutCubic } }

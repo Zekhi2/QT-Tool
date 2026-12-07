@@ -9,6 +9,10 @@ set(TQ_QML_FILES
     qml/TqTheme.qml
     qml/TqMotion.qml
     qml/TqUiProfile.qml
+    qml/TqOverlayManager.qml
+    qml/TqIcon.qml
+    qml/TqElevation.qml
+    qml/TqFocusRing.qml
     qml/TqRipple.qml
     qml/TqAnimatedNumber.qml
     qml/TqRadialProgress.qml
@@ -29,6 +33,8 @@ set(TQ_QML_FILES
     qml/TqTable.qml
     qml/TqTextField.qml
     qml/TqInputField.qml
+    qml/TqTextArea.qml
+    qml/TqMaskedInput.qml
     qml/TqPasswordField.qml
     qml/TqNumberInput.qml
     qml/TqSearchBar.qml
@@ -38,6 +44,7 @@ set(TQ_QML_FILES
     qml/TqPillTabs.qml
     qml/TqFolderTabs.qml
     qml/TqDropdown.qml
+    qml/TqComboBox.qml
     qml/TqSideNavButton.qml
     qml/TqSlideCollapse.qml
     qml/TqFollowSlideWrap.qml
@@ -48,6 +55,11 @@ set(TQ_QML_FILES
     qml/TqPopupMenu.qml
     qml/TqPageTransition.qml
     qml/TqLayerStack.qml
+    qml/TqDrawer.qml
+    qml/TqBottomSheet.qml
+    qml/TqSplitLayout.qml
+    qml/TqSkeleton.qml
+    qml/TqSwipeItem.qml
     qml/TqToastHost.qml
     qml/TqDesktopChrome.qml
     qml/TqWindowFrame.qml
@@ -57,6 +69,7 @@ set_source_files_properties(
     qml/TqTheme.qml
     qml/TqMotion.qml
     qml/TqUiProfile.qml
+    qml/TqOverlayManager.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 )
 
@@ -73,6 +86,9 @@ qt_add_qml_module(tactile_quick
     RESOURCE_PREFIX /qt/qml
     QML_FILES
         ${TQ_QML_FILES}
+    RESOURCES
+        assets/shadow_md.png
+        assets/shadow_lg.png
 )
 
 target_link_libraries(tactile_quick PUBLIC

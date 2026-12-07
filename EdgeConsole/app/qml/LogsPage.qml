@@ -7,6 +7,12 @@ ColumnLayout {
     id: page
 
     readonly property var levelTabs: ["ALL", "INFO", "WARN", "ERROR"]
+    readonly property var levelTabItems: [
+        { label: "ALL", value: "ALL", tone: "accent" },
+        { label: "INFO", value: "INFO", tone: "accent" },
+        { label: "WARN", value: "WARN", tone: "warn" },
+        { label: "ERROR", value: "ERROR", tone: "danger" }
+    ]
     spacing: 12
 
     // Alarms card (visible when alarms exist)
@@ -108,8 +114,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8
 
-                TqFolderTabs {
-                    items: page.levelTabs
+                TqPillTabs {
+                    items: page.levelTabItems
                     currentIndex: Math.max(0, page.levelTabs.indexOf(edgeController.logLevelFilter))
                     onTabActivated: function(idx) {
                         edgeController.logLevelFilter = page.levelTabs[idx]

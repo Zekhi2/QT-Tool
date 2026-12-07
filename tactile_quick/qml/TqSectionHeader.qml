@@ -14,7 +14,7 @@ RowLayout {
         id: label
         text: root.title
         font.family: TqTheme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: TqTheme.sp(13)
         font.weight: Font.DemiBold
         color: TqTheme.accent
         elide: Text.ElideRight

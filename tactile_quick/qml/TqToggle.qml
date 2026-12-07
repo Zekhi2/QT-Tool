@@ -4,13 +4,20 @@ import QtQuick.Templates as T
 T.Switch {
     id: toggle
 
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: text
+    Accessible.checked: checked
+
     hoverEnabled: TqUiProfile.hasHover
     implicitHeight: TqUiProfile.touchMinHeight
     implicitWidth: indicator.implicitWidth + (text.length > 0 ? contentItem.implicitWidth + spacing : 0)
     spacing: 10
 
     font.family: TqTheme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: TqTheme.sp(13)
+
+    Keys.onPressed: TqOverlayManager.markKeyboardNav()
+    onPressed: TqOverlayManager.markPointerNav()
 
     indicator: Rectangle {
         implicitWidth: 46
@@ -43,6 +50,11 @@ T.Switch {
             Behavior on x {
                 NumberAnimation { duration: TqTheme.animNormal; easing.type: Easing.OutCubic }
             }
+        }
+
+        TqFocusRing {
+            target: toggle
+            ringRadius: height / 2 + 3
         }
     }
 

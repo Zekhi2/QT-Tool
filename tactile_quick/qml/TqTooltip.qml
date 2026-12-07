@@ -42,12 +42,16 @@ Rectangle {
         NumberAnimation { duration: TqMotion.fast; easing.type: Easing.OutCubic }
     }
 
+    TqElevation {
+        level: "sm"
+    }
+
     Text {
         id: lbl
         anchors.centerIn: parent
         text: tip.text
         font.family: TqTheme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: TqTheme.sp(12)
         color: TqTheme.textPrimary
     }
 }

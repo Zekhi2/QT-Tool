@@ -13,11 +13,11 @@ T.TextField {
     bottomPadding: 6
 
     font.family: TqTheme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: TqTheme.sp(13)
     color: enabled ? TqTheme.textPrimary : TqTheme.textDisabled
     placeholderTextColor: TqTheme.textMuted
-    selectionColor: TqTheme.accentSoft
-    selectedTextColor: TqTheme.textPrimary
+    selectionColor: TqTheme.selectionBg
+    selectedTextColor: TqTheme.selectionText
     verticalAlignment: TextInput.AlignVCenter
     selectByMouse: !TqUiProfile.touchOnly
 

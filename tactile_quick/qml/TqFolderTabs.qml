@@ -76,7 +76,7 @@ Item {
                         Text {
                             text: tabBtn.tabLabel
                             font.family: TqTheme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: TqTheme.sp(13)
                             font.weight: tabBtn.selected ? Font.DemiBold : Font.Medium
                             color: tabBtn.selected ? TqTheme.accent : TqTheme.textMuted
                             Behavior on color { ColorAnimation { duration: TqMotion.fast } }
@@ -96,7 +96,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: tabBtn.tabCount > 99 ? "99+" : String(tabBtn.tabCount)
                                 font.family: TqTheme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: TqTheme.sp(11)
                                 font.weight: Font.DemiBold
                                 color: TqTheme.accentText
                             }

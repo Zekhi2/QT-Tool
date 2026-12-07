@@ -83,11 +83,10 @@ Item {
                     implicitWidth: 32
                     Layout.fillHeight: true
 
-                    Text {
+                    TqIcon {
                         anchors.centerIn: parent
-                        text: "≡"
-                        font.family: TqTheme.monoFontFamily
-                        font.pixelSize: 16
+                        name: "drag"
+                        size: TqTheme.sp(18)
                         color: card.beingDragged ? TqTheme.accent : TqTheme.textMuted
                     }
 
@@ -140,7 +139,7 @@ Item {
                         Layout.fillWidth: true
                         text: card.modelData.title || ""
                         font.family: TqTheme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: TqTheme.sp(13)
                         font.weight: Font.Medium
                         color: TqTheme.textPrimary
                         elide: Text.ElideRight
@@ -151,7 +150,7 @@ Item {
                         Layout.fillWidth: true
                         text: card.modelData.subtitle || ""
                         font.family: TqTheme.monoFontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: TqTheme.sp(12)
                         color: TqTheme.textMuted
                         elide: Text.ElideRight
                     }

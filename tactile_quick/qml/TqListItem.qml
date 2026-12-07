@@ -54,7 +54,7 @@ T.AbstractButton {
                 anchors.centerIn: parent
                 text: row.avatarGlyph
                 font.family: TqTheme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: TqTheme.sp(14)
                 font.weight: Font.DemiBold
                 color: TqTheme.accentText
             }
@@ -64,7 +64,7 @@ T.AbstractButton {
             Layout.fillWidth: true
             text: row.title
             font.family: TqTheme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: TqTheme.sp(13)
             font.weight: row.active ? Font.DemiBold : Font.Normal
             color: TqTheme.textPrimary
             elide: Text.ElideRight
@@ -74,7 +74,7 @@ T.AbstractButton {
             visible: row.valueText.length > 0
             text: row.valueText
             font.family: TqTheme.monoFontFamily
-            font.pixelSize: 12
+            font.pixelSize: TqTheme.sp(12)
             color: row.active ? TqTheme.accent : TqTheme.textMuted
             elide: Text.ElideRight
         }
@@ -86,11 +86,10 @@ T.AbstractButton {
             implicitHeight: 20
         }
 
-        Text {
+        TqIcon {
             visible: row.showChevron
-            text: "›"
-            font.family: TqTheme.fontFamily
-            font.pixelSize: 16
+            name: "chevron-right"
+            size: TqTheme.sp(16)
             color: TqTheme.textMuted
         }
     }

@@ -34,7 +34,7 @@ ColumnLayout {
         visible: root.label.length > 0
         text: root.label
         font.family: TqTheme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: TqTheme.sp(12)
         font.weight: Font.Medium
         color: root.errorText.length > 0 ? TqTheme.danger : TqTheme.textMuted
     }
@@ -53,7 +53,8 @@ ColumnLayout {
         }
 
         TqIconButton {
-            glyph: root.revealed ? "◉" : "◎"
+            iconName: "eye"
+            iconCrossProgress: root.revealed ? 0.0 : 1.0
             variant: "tonal"
             onClicked: root.revealed = !root.revealed
         }
@@ -63,7 +64,7 @@ ColumnLayout {
         visible: root.errorText.length > 0
         text: root.errorText
         font.family: TqTheme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: TqTheme.sp(12)
         color: TqTheme.danger
         elide: Text.ElideRight
         Layout.fillWidth: true

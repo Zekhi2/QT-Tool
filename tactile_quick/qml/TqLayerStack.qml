@@ -1,11 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 
 Item {
     id: stack
 
     property int _nextId: 1
     property var _layerMeta: ({})
+    readonly property string _overlayId: "layer_stack_" + String(stack)
     readonly property int depth: layerModel.count
     readonly property bool active: depth > 0
     readonly property int topWidthHint: depth > 0 ? layerModel.get(depth - 1).widthHint : 440
@@ -14,11 +16,49 @@ Item {
     property real _contentShift: 0
     property real _contentOpacity: 1.0
 
+    function _syncOverlayRegistration(prevItem) {
+        if (active) {
+            stack.z = TqOverlayManager.registerOverlay(_overlayId, stack, function() { stack.pop() }, 500, prevItem)
+        } else {
+            TqOverlayManager.unregisterOverlay(_overlayId)
+        }
+    }
+
+    function _collectFocusables(rootItem, out) {
+        if (!rootItem || !rootItem.visible || !rootItem.enabled) return
+        if (rootItem.activeFocusOnTab) {
+            out.push(rootItem)
+        }
+        var kids = rootItem.children
+        for (var i = 0; i < kids.length; ++i) {
+            _collectFocusables(kids[i], out)
+        }
+    }
+
+    function _cycleFocus(backward) {
+        var list = []
+        _collectFocusables(box, list)
+        if (list.length === 0) {
+            focusScope.forceActiveFocus()
+            return
+        }
+        var cur = stack.Window.activeFocusItem
+        var idx = list.indexOf(cur)
+        var nextIdx = backward
+                      ? (idx <= 0 ? list.length - 1 : idx - 1)
+                      : (idx < 0 || idx >= list.length - 1 ? 0 : idx + 1)
+        list[nextIdx].forceActiveFocus()
+    }
+
+    Component.onDestruction: TqOverlayManager.unregisterOverlay(_overlayId)
+
     ListModel {
         id: layerModel
     }
 
     function openConfirm(title, body, confirmLabel, isDestructive, callback) {
+        var wasInactive = layerModel.count === 0
+        var prevItem = wasInactive && stack.Window.window ? stack.Window.activeFocusItem : null
         var lid = _nextId++
         _layerMeta[lid] = {
             onConfirm: callback || null
@@ -33,11 +73,14 @@ Item {
             destructive: !!isDestructive,
             widthHint: 420
         })
+        if (wasInactive) _syncOverlayRegistration(prevItem)
         _playSlide(1)
         focusScope.forceActiveFocus()
     }
 
     function push(title, component, props, widthHint) {
+        var wasInactive = layerModel.count === 0
+        var prevItem = wasInactive && stack.Window.window ? stack.Window.activeFocusItem : null
         var lid = _nextId++
         _layerMeta[lid] = {
             component: component || null,
@@ -53,6 +96,7 @@ Item {
             destructive: false,
             widthHint: widthHint || 480
         })
+        if (wasInactive) _syncOverlayRegistration(prevItem)
         _playSlide(1)
         focusScope.forceActiveFocus()
     }
@@ -67,11 +111,13 @@ Item {
         delete _layerMeta[lid]
         layerModel.remove(lastIdx)
         _playSlide(-1)
+        focusScope.forceActiveFocus()
     }
 
     function close() {
         _layerMeta = ({})
         layerModel.clear()
+        _syncOverlayRegistration(null)
     }
 
     function _playSlide(dir) {
@@ -110,7 +156,24 @@ Item {
     FocusScope {
         id: focusScope
         anchors.fill: parent
-        Keys.onEscapePressed: stack.pop()
+        Keys.onEscapePressed: function(event) {
+            if (!TqOverlayManager.handleEscape()) {
+                stack.pop()
+            }
+            event.accepted = true
+        }
+        Keys.onTabPressed: function(event) {
+            if (!stack.active) return
+            TqOverlayManager.markKeyboardNav()
+            stack._cycleFocus(false)
+            event.accepted = true
+        }
+        Keys.onBacktabPressed: function(event) {
+            if (!stack.active) return
+            TqOverlayManager.markKeyboardNav()
+            stack._cycleFocus(true)
+            event.accepted = true
+        }
 
         Rectangle {
             id: scrim
@@ -148,6 +211,10 @@ Item {
                 NumberAnimation { duration: TqMotion.normal; easing.type: Easing.OutCubic }
             }
 
+            TqElevation {
+                level: stack.active ? "lg" : "none"
+            }
+
             MouseArea {
                 anchors.fill: parent
             }
@@ -162,12 +229,12 @@ Item {
                     Layout.fillWidth: true
                     spacing: 8
 
-                    TqButton {
+                    TqIconButton {
                         visible: stack.depth > 1
-                        text: "←"
-                        compact: true
+                        iconName: "back"
                         variant: "ghost"
                         implicitWidth: 34
+                        implicitHeight: 32
                         onClicked: stack.pop()
                     }
 
@@ -175,17 +242,17 @@ Item {
                         Layout.fillWidth: true
                         text: stack.topTitle
                         font.family: TqTheme.fontFamily
-                        font.pixelSize: 16
+                        font.pixelSize: TqTheme.sp(16)
                         font.weight: Font.DemiBold
                         color: TqTheme.textPrimary
                         elide: Text.ElideRight
                     }
 
-                    TqButton {
-                        text: "✕"
-                        compact: true
+                    TqIconButton {
+                        iconName: "close"
                         variant: "ghost"
                         implicitWidth: 32
+                        implicitHeight: 32
                         onClicked: stack.close()
                     }
                 }
@@ -237,7 +304,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: layerSlot.body
                                         font.family: TqTheme.fontFamily
-                                        font.pixelSize: 13
+                                        font.pixelSize: TqTheme.sp(13)
                                         color: TqTheme.textMuted
                                         wrapMode: Text.WordWrap
                                         lineHeight: 1.35

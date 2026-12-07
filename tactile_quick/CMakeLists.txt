@@ -9,6 +9,10 @@ set(TQ_QML_FILES
     qml/TqTheme.qml
     qml/TqMotion.qml
     qml/TqUiProfile.qml
+    qml/TqOverlayManager.qml
+    qml/TqIcon.qml
+    qml/TqElevation.qml
+    qml/TqFocusRing.qml
     qml/TqRipple.qml
     qml/TqAnimatedNumber.qml
     qml/TqRadialProgress.qml
@@ -57,6 +61,7 @@ set_source_files_properties(
     qml/TqTheme.qml
     qml/TqMotion.qml
     qml/TqUiProfile.qml
+    qml/TqOverlayManager.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 )
 
@@ -73,6 +78,9 @@ qt_add_qml_module(tactile_quick
     RESOURCE_PREFIX /qt/qml
     QML_FILES
         ${TQ_QML_FILES}
+    RESOURCES
+        assets/shadow_md.png
+        assets/shadow_lg.png
 )
 
 target_link_libraries(tactile_quick PUBLIC

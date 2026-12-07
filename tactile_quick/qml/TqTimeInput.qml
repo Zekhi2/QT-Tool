@@ -42,11 +42,11 @@ Rectangle {
         anchors.margins: 4
         spacing: 4
 
-        TqButton {
-            text: "−"
-            compact: true
+        TqIconButton {
+            iconName: "minus"
             variant: "ghost"
             implicitWidth: 30
+            implicitHeight: Math.max(28, TqUiProfile.touchMinHeight - 6)
             onClicked: root.stepMinute(-15)
         }
 
@@ -57,7 +57,7 @@ Rectangle {
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter
             font.family: TqTheme.monoFontFamily
-            font.pixelSize: 14
+            font.pixelSize: TqTheme.sp(14)
             font.weight: Font.DemiBold
             color: TqTheme.textPrimary
             text: root.pad2(root.hour)
@@ -76,7 +76,7 @@ Rectangle {
         Text {
             text: ":"
             font.family: TqTheme.monoFontFamily
-            font.pixelSize: 15
+            font.pixelSize: TqTheme.sp(15)
             font.weight: Font.Bold
             color: TqTheme.textMuted
         }
@@ -88,7 +88,7 @@ Rectangle {
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter
             font.family: TqTheme.monoFontFamily
-            font.pixelSize: 14
+            font.pixelSize: TqTheme.sp(14)
             font.weight: Font.DemiBold
             color: TqTheme.textPrimary
             text: root.pad2(root.minute)
@@ -104,11 +104,11 @@ Rectangle {
             }
         }
 
-        TqButton {
-            text: "+"
-            compact: true
+        TqIconButton {
+            iconName: "plus"
             variant: "ghost"
             implicitWidth: 30
+            implicitHeight: Math.max(28, TqUiProfile.touchMinHeight - 6)
             onClicked: root.stepMinute(15)
         }
     }

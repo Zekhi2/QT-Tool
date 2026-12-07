@@ -41,7 +41,7 @@ ColumnLayout {
             anchors.rightMargin: 14
             text: pad.valueText.length > 0 ? pad.valueText : "0"
             font.family: TqTheme.monoFontFamily
-            font.pixelSize: 20
+            font.pixelSize: TqTheme.sp(20)
             font.weight: Font.DemiBold
             color: pad.valueText.length > 0 ? TqTheme.textPrimary : TqTheme.textMuted
             verticalAlignment: Text.AlignVCenter
@@ -66,7 +66,7 @@ ColumnLayout {
                 enabled: modelData.length > 0
                 variant: modelData === "⌫" ? "ghost" : "tonal"
                 font.family: TqTheme.monoFontFamily
-                font.pixelSize: 16
+                font.pixelSize: TqTheme.sp(16)
                 onClicked: {
                     if (modelData === "⌫") pad.backspace()
                     else if (modelData.length > 0) pad.appendChar(modelData)

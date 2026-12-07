@@ -6,15 +6,23 @@ T.AbstractButton {
     id: nav
 
     property string glyph: ""
+    property string iconName: ""
     property bool active: false
     property int badgeCount: 0
     property string badgeTone: "danger"
+
+    Accessible.role: Accessible.Button
+    Accessible.name: text
 
     hoverEnabled: TqUiProfile.hasHover
     implicitHeight: Math.max(46, TqUiProfile.touchMinHeight + 4)
     implicitWidth: 168
 
-    onPressed: ripple.trigger(pressX, pressY)
+    Keys.onPressed: TqOverlayManager.markKeyboardNav()
+    onPressed: {
+        TqOverlayManager.markPointerNav()
+        ripple.trigger(pressX, pressY)
+    }
     onReleased: ripple.release()
     onCanceled: ripple.release()
 
@@ -31,6 +39,10 @@ T.AbstractButton {
         TqRipple {
             id: ripple
             anchors.fill: parent
+        }
+
+        TqFocusRing {
+            target: nav
         }
 
         Rectangle {
@@ -52,11 +64,19 @@ T.AbstractButton {
         anchors.rightMargin: 10
         spacing: 10
 
+        TqIcon {
+            visible: nav.iconName.length > 0
+            name: nav.iconName
+            size: TqTheme.sp(17)
+            color: nav.active ? TqTheme.accent : TqTheme.textMuted
+            Layout.preferredWidth: 20
+        }
+
         Text {
-            visible: nav.glyph.length > 0
+            visible: nav.iconName.length === 0 && nav.glyph.length > 0
             text: nav.glyph
             font.family: TqTheme.fontFamily
-            font.pixelSize: 15
+            font.pixelSize: TqTheme.sp(15)
             color: nav.active ? TqTheme.accent : TqTheme.textMuted
             Layout.preferredWidth: 20
             horizontalAlignment: Text.AlignHCenter
@@ -66,7 +86,7 @@ T.AbstractButton {
             Layout.fillWidth: true
             text: nav.text
             font.family: TqTheme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: TqTheme.sp(13)
             font.weight: nav.active ? Font.DemiBold : Font.Normal
             color: nav.active ? TqTheme.textPrimary : TqTheme.textMuted
             elide: Text.ElideRight
@@ -84,7 +104,7 @@ T.AbstractButton {
                 anchors.centerIn: parent
                 text: nav.badgeCount > 99 ? "99+" : String(nav.badgeCount)
                 font.family: TqTheme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: TqTheme.sp(11)
                 font.weight: Font.DemiBold
                 color: TqTheme.accentText
             }

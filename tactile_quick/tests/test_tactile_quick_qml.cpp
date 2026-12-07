@@ -39,6 +39,7 @@ int main(int argc, char *argv[]) {
         QStringLiteral("TqTheme.qml"),
         QStringLiteral("TqMotion.qml"),
         QStringLiteral("TqUiProfile.qml"),
+        QStringLiteral("TqOverlayManager.qml"),
     };
     const QSet<QString> needsWindow = {
         QStringLiteral("TqDesktopChrome.qml"),

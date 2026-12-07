@@ -23,7 +23,7 @@ Rectangle {
         anchors.centerIn: parent
         text: badge.text
         font.family: TqTheme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: TqTheme.sp(12)
         font.weight: Font.Medium
         color: {
             if (badge.tone === "ok") return TqTheme.ok

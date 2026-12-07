@@ -4,13 +4,20 @@ import QtQuick.Templates as T
 T.CheckBox {
     id: control
 
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: text
+    Accessible.checked: checked
+
     hoverEnabled: TqUiProfile.hasHover
     implicitHeight: TqUiProfile.touchMinHeight
     implicitWidth: indicator.implicitWidth + (text.length > 0 ? contentItem.implicitWidth + spacing : 0)
     spacing: 8
 
     font.family: TqTheme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: TqTheme.sp(13)
+
+    Keys.onPressed: TqOverlayManager.markKeyboardNav()
+    onPressed: TqOverlayManager.markPointerNav()
 
     indicator: Rectangle {
         implicitWidth: 20
@@ -30,18 +37,22 @@ T.CheckBox {
         Behavior on color { ColorAnimation { duration: TqTheme.animFast } }
         Behavior on scale { NumberAnimation { duration: TqTheme.animFast; easing.type: Easing.OutCubic } }
 
-        Text {
+        TqIcon {
             anchors.centerIn: parent
-            text: "✓"
-            font.family: TqTheme.fontFamily
-            font.pixelSize: 13
-            font.weight: Font.Bold
+            name: "check"
+            size: 13
+            strokeWidth: 2.4
             color: TqTheme.accentText
             opacity: control.checked ? 1.0 : 0.0
             scale: control.checked ? 1.0 : 0.5
 
             Behavior on opacity { NumberAnimation { duration: TqTheme.animFast } }
             Behavior on scale { NumberAnimation { duration: TqTheme.animNormal; easing.type: Easing.OutBack } }
+        }
+
+        TqFocusRing {
+            target: control
+            ringRadius: 8
         }
     }
 

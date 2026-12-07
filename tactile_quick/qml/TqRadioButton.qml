@@ -4,13 +4,20 @@ import QtQuick.Templates as T
 T.RadioButton {
     id: control
 
+    Accessible.role: Accessible.RadioButton
+    Accessible.name: text
+    Accessible.checked: checked
+
     hoverEnabled: TqUiProfile.hasHover
     implicitHeight: TqUiProfile.touchMinHeight
     implicitWidth: indicator.implicitWidth + (text.length > 0 ? contentItem.implicitWidth + spacing : 0)
     spacing: 8
 
     font.family: TqTheme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: TqTheme.sp(13)
+
+    Keys.onPressed: TqOverlayManager.markKeyboardNav()
+    onPressed: TqOverlayManager.markPointerNav()
 
     indicator: Rectangle {
         implicitWidth: 20
@@ -42,6 +49,11 @@ T.RadioButton {
 
             Behavior on scale { NumberAnimation { duration: TqMotion.normal; easing.type: Easing.OutBack } }
             Behavior on opacity { NumberAnimation { duration: TqMotion.fast } }
+        }
+
+        TqFocusRing {
+            target: control
+            ringRadius: 13
         }
     }
 

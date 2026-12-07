@@ -78,7 +78,7 @@ Rectangle {
                         id: lbl
                         text: typeof tabBtn.modelData === "string" ? tabBtn.modelData : (tabBtn.modelData.label || "")
                         font.family: TqTheme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: TqTheme.sp(13)
                         font.weight: tabBtn.selected ? Font.DemiBold : Font.Normal
                         color: tabBtn.selected ? TqTheme.accentText : TqTheme.textPrimary
                         horizontalAlignment: Text.AlignHCenter

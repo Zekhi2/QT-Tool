@@ -27,6 +27,8 @@ set(TQ_QML_FILES
     qml/TqSlider.qml
     qml/TqScrollBar.qml
     qml/TqScrollArea.qml
+    qml/TqFloatingSectionPill.qml
+    qml/TqStreamListView.qml
     qml/TqCard.qml
     qml/TqBadge.qml
     qml/TqListItem.qml

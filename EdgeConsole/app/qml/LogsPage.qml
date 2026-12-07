@@ -148,15 +148,14 @@ ColumnLayout {
                 }
             }
 
-            ListView {
+            TqStreamListView {
                 id: logList
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
+                stickEdge: "top"
                 spacing: 4
                 model: edgeController.logModel
-                ScrollBar.vertical: TqScrollBar {}
+                floatingSectionText: edgeController.logLevelFilter + " · " + logList.count + " 条"
 
                 delegate: Rectangle {
                     required property string timeText
@@ -164,7 +163,7 @@ ColumnLayout {
                     required property string source
                     required property string message
 
-                    width: logList.width
+                    width: logList.listView.width
                     height: 36
                     radius: TqTheme.radiusSm
                     color: TqTheme.surfaceAlt

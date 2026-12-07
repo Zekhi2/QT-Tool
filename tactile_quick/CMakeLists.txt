@@ -52,6 +52,11 @@ set(TQ_QML_FILES
     qml/TqPopupMenu.qml
     qml/TqPageTransition.qml
     qml/TqLayerStack.qml
+    qml/TqDrawer.qml
+    qml/TqBottomSheet.qml
+    qml/TqSplitLayout.qml
+    qml/TqSkeleton.qml
+    qml/TqSwipeItem.qml
     qml/TqToastHost.qml
     qml/TqDesktopChrome.qml
     qml/TqWindowFrame.qml

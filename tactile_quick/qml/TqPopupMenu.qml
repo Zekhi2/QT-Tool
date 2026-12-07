@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
+import QtQuick.Window
 
 Item {
     id: popup
 
-    // Array of { type?: "separator", label?, icon?, value?, checked?, toggle?, submenu?: [...], badge?, badgeTone?, destructive? }
+    // Array of { type?: "separator", label?, icon?, iconName?, value?, checked?, toggle?, submenu?: [...], badge?, badgeTone?, destructive? }
     property var items: []
     property string footerText: ""
     property bool opened: false
@@ -13,6 +14,8 @@ Item {
     property real anchorY: 16
     property int menuWidth: 210
     property int subMenuWidth: 200
+    property int _origin: Item.TopLeft
+    readonly property string _overlayId: "popup_menu_" + String(popup)
 
     property int focusedIndex: -1
     property int activeSubParentIndex: -1
@@ -22,6 +25,8 @@ Item {
 
     signal itemTriggered(var value, int index)
 
+    Component.onDestruction: TqOverlayManager.unregisterOverlay(_overlayId)
+
     function openAt(px, py) {
         subOpenTimer.stop()
         subCloseTimer.stop()
@@ -29,8 +34,21 @@ Item {
         activeSubParentIndex = -1
         subFocusedIndex = -1
         subItems = []
-        anchorX = Math.max(8, Math.min(width - menuWidth - 8, px))
-        anchorY = Math.max(8, Math.min(height - menuCard.implicitHeight - 8, py))
+
+        var clampedX = Math.max(8, Math.min(width - menuWidth - 8, px))
+        var cardH = Math.max(48, menuCard.implicitHeight)
+        var clampedY = Math.max(8, Math.min(height - cardH - 8, py))
+        var flipX = px > clampedX + 2
+        var flipY = py > clampedY + 2
+        if (flipX && flipY) _origin = Item.BottomRight
+        else if (flipX) _origin = Item.TopRight
+        else if (flipY) _origin = Item.BottomLeft
+        else _origin = Item.TopLeft
+
+        anchorX = clampedX
+        anchorY = clampedY
+        var prev = popup.Window.window ? popup.Window.activeFocusItem : null
+        popup.z = TqOverlayManager.registerOverlay(_overlayId, popup, function() { popup.close() }, 700, prev)
         opened = true
         focusCatcher.forceActiveFocus()
     }
@@ -38,7 +56,10 @@ Item {
     function close() {
         subOpenTimer.stop()
         subCloseTimer.stop()
-        opened = false
+        if (opened) {
+            opened = false
+            TqOverlayManager.unregisterOverlay(_overlayId)
+        }
         activeSubParentIndex = -1
         subFocusedIndex = -1
         focusedIndex = -1
@@ -157,11 +178,15 @@ Item {
             border.color: TqTheme.outline
 
             opacity: popup.opened ? 1.0 : 0.0
-            scale: popup.opened ? 1.0 : 0.94
-            transformOrigin: Item.TopLeft
+            scale: popup.opened ? 1.0 : 0.88
+            transformOrigin: popup._origin
 
             Behavior on opacity { NumberAnimation { duration: TqMotion.fast; easing.type: Easing.OutCubic } }
             Behavior on scale { NumberAnimation { duration: TqMotion.normal; easing.type: Easing.OutCubic } }
+
+            TqElevation {
+                level: popup.opened ? "md" : "none"
+            }
 
             MouseArea { anchors.fill: parent }
 
@@ -248,11 +273,20 @@ Item {
                                 anchors.rightMargin: 10
                                 spacing: 10
 
+                                TqIcon {
+                                    visible: !!(slotItem.modelData.iconName && slotItem.modelData.iconName.length > 0)
+                                    name: slotItem.modelData.iconName || ""
+                                    size: TqTheme.sp(16)
+                                    color: slotItem.modelData.destructive ? TqTheme.danger : TqTheme.textMuted
+                                    Layout.preferredWidth: 18
+                                }
+
                                 Text {
-                                    visible: !!(slotItem.modelData.icon && slotItem.modelData.icon.length > 0)
+                                    visible: !(slotItem.modelData.iconName && slotItem.modelData.iconName.length > 0)
+                                             && !!(slotItem.modelData.icon && slotItem.modelData.icon.length > 0)
                                     text: slotItem.modelData.icon || ""
                                     font.family: TqTheme.fontFamily
-                                    font.pixelSize: 14
+                                    font.pixelSize: TqTheme.sp(14)
                                     color: slotItem.modelData.destructive ? TqTheme.danger : TqTheme.textMuted
                                     Layout.preferredWidth: 18
                                     horizontalAlignment: Text.AlignHCenter
@@ -262,7 +296,7 @@ Item {
                                     Layout.fillWidth: true
                                     text: slotItem.modelData.label || ""
                                     font.family: TqTheme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: TqTheme.sp(13)
                                     color: slotItem.modelData.destructive ? TqTheme.danger : TqTheme.textPrimary
                                     elide: Text.ElideRight
                                 }
@@ -293,20 +327,18 @@ Item {
                                     }
                                 }
 
-                                Text {
+                                TqIcon {
                                     visible: !slotItem.modelData.toggle && !!slotItem.modelData.checked
-                                    text: "✓"
-                                    font.family: TqTheme.fontFamily
-                                    font.pixelSize: 13
-                                    font.weight: Font.Bold
+                                    name: "check"
+                                    size: TqTheme.sp(14)
+                                    strokeWidth: 2.3
                                     color: TqTheme.accent
                                 }
 
-                                Text {
+                                TqIcon {
                                     visible: !!(slotItem.modelData.submenu && slotItem.modelData.submenu.length > 0)
-                                    text: "›"
-                                    font.family: TqTheme.fontFamily
-                                    font.pixelSize: 16
+                                    name: "chevron-right"
+                                    size: TqTheme.sp(14)
                                     color: TqTheme.textMuted
                                 }
                             }
@@ -331,7 +363,7 @@ Item {
                     Layout.bottomMargin: 2
                     text: popup.footerText
                     font.family: TqTheme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: TqTheme.sp(12)
                     color: TqTheme.textMuted
                     elide: Text.ElideRight
                 }
@@ -361,11 +393,15 @@ Item {
             border.color: TqTheme.outline
 
             opacity: subVisible ? 1.0 : 0.0
-            scale: subVisible ? 1.0 : 0.95
+            scale: subVisible ? 1.0 : 0.88
             transformOrigin: flipLeft ? Item.TopRight : Item.TopLeft
 
             Behavior on opacity { NumberAnimation { duration: TqMotion.fast; easing.type: Easing.OutCubic } }
             Behavior on scale { NumberAnimation { duration: TqMotion.normal; easing.type: Easing.OutCubic } }
+
+            TqElevation {
+                level: subMenuCard.subVisible ? "md" : "none"
+            }
 
             HoverHandler {
                 onHoveredChanged: {
@@ -434,11 +470,20 @@ Item {
                             anchors.rightMargin: 10
                             spacing: 8
 
+                            TqIcon {
+                                visible: !!(subBtn.modelData.iconName && subBtn.modelData.iconName.length > 0)
+                                name: subBtn.modelData.iconName || ""
+                                size: TqTheme.sp(15)
+                                color: subBtn.modelData.destructive ? TqTheme.danger : TqTheme.textMuted
+                                Layout.preferredWidth: 18
+                            }
+
                             Text {
-                                visible: !!(subBtn.modelData.icon && subBtn.modelData.icon.length > 0)
+                                visible: !(subBtn.modelData.iconName && subBtn.modelData.iconName.length > 0)
+                                         && !!(subBtn.modelData.icon && subBtn.modelData.icon.length > 0)
                                 text: subBtn.modelData.icon || ""
                                 font.family: TqTheme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: TqTheme.sp(13)
                                 color: subBtn.modelData.destructive ? TqTheme.danger : TqTheme.textMuted
                                 Layout.preferredWidth: 18
                                 horizontalAlignment: Text.AlignHCenter
@@ -448,17 +493,16 @@ Item {
                                 Layout.fillWidth: true
                                 text: subBtn.modelData.label || ""
                                 font.family: TqTheme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: TqTheme.sp(13)
                                 color: subBtn.modelData.destructive ? TqTheme.danger : TqTheme.textPrimary
                                 elide: Text.ElideRight
                             }
 
-                            Text {
+                            TqIcon {
                                 visible: !!subBtn.modelData.checked
-                                text: "✓"
-                                font.family: TqTheme.fontFamily
-                                font.pixelSize: 13
-                                font.weight: Font.Bold
+                                name: "check"
+                                size: TqTheme.sp(14)
+                                strokeWidth: 2.3
                                 color: TqTheme.accent
                             }
                         }

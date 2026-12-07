@@ -230,7 +230,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8
 
-                TqFolderTabs {
+                TqPillTabs {
                     items: page.channelTabs
                     currentIndex: Math.max(0, page.channelTabs.indexOf(edgeController.busChannelFilter))
                     onTabActivated: function(idx) {

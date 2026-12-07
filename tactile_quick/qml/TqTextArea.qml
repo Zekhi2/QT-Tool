@@ -101,8 +101,8 @@ ColumnLayout {
                     font.pixelSize: TqTheme.sp(13)
                     color: root.enabled ? TqTheme.textPrimary : TqTheme.textDisabled
                     placeholderTextColor: TqTheme.textMuted
-                    selectionColor: TqTheme.accentSoft
-                    selectedTextColor: TqTheme.textPrimary
+                    selectionColor: TqTheme.selectionBg
+                    selectedTextColor: TqTheme.selectionText
                     background: null
 
                     onTextChanged: {

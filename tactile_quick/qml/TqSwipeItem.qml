@@ -59,24 +59,26 @@ Item {
                 background: Rectangle {
                     color: root.toneColor(modelData.tone || "accent")
                 }
-                contentItem: ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 2
-                    TqIcon {
-                        visible: !!(modelData.iconName && modelData.iconName.length > 0)
-                        Layout.alignment: Qt.AlignHCenter
-                        name: modelData.iconName || ""
-                        size: TqTheme.sp(16)
-                        color: root.toneTextColor(modelData.tone || "accent")
-                    }
-                    Text {
-                        visible: !!(modelData.label && modelData.label.length > 0)
-                        Layout.alignment: Qt.AlignHCenter
-                        text: modelData.label || ""
-                        font.family: TqTheme.fontFamily
-                        font.pixelSize: TqTheme.sp(11)
-                        font.weight: Font.Medium
-                        color: root.toneTextColor(modelData.tone || "accent")
+                contentItem: Item {
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        spacing: 2
+                        TqIcon {
+                            visible: !!(modelData.iconName && modelData.iconName.length > 0)
+                            Layout.alignment: Qt.AlignHCenter
+                            name: modelData.iconName || ""
+                            size: TqTheme.sp(16)
+                            color: root.toneTextColor(modelData.tone || "accent")
+                        }
+                        Text {
+                            visible: !!(modelData.label && modelData.label.length > 0)
+                            Layout.alignment: Qt.AlignHCenter
+                            text: modelData.label || ""
+                            font.family: TqTheme.fontFamily
+                            font.pixelSize: TqTheme.sp(11)
+                            font.weight: Font.Medium
+                            color: root.toneTextColor(modelData.tone || "accent")
+                        }
                     }
                 }
             }
@@ -104,24 +106,26 @@ Item {
                 background: Rectangle {
                     color: root.toneColor(modelData.tone || "danger")
                 }
-                contentItem: ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 2
-                    TqIcon {
-                        visible: !!(modelData.iconName && modelData.iconName.length > 0)
-                        Layout.alignment: Qt.AlignHCenter
-                        name: modelData.iconName || ""
-                        size: TqTheme.sp(16)
-                        color: root.toneTextColor(modelData.tone || "danger")
-                    }
-                    Text {
-                        visible: !!(modelData.label && modelData.label.length > 0)
-                        Layout.alignment: Qt.AlignHCenter
-                        text: modelData.label || ""
-                        font.family: TqTheme.fontFamily
-                        font.pixelSize: TqTheme.sp(11)
-                        font.weight: Font.Medium
-                        color: root.toneTextColor(modelData.tone || "danger")
+                contentItem: Item {
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        spacing: 2
+                        TqIcon {
+                            visible: !!(modelData.iconName && modelData.iconName.length > 0)
+                            Layout.alignment: Qt.AlignHCenter
+                            name: modelData.iconName || ""
+                            size: TqTheme.sp(16)
+                            color: root.toneTextColor(modelData.tone || "danger")
+                        }
+                        Text {
+                            visible: !!(modelData.label && modelData.label.length > 0)
+                            Layout.alignment: Qt.AlignHCenter
+                            text: modelData.label || ""
+                            font.family: TqTheme.fontFamily
+                            font.pixelSize: TqTheme.sp(11)
+                            font.weight: Font.Medium
+                            color: root.toneTextColor(modelData.tone || "danger")
+                        }
                     }
                 }
             }

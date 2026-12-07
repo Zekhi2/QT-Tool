@@ -42,8 +42,8 @@ Rectangle {
             font.pixelSize: TqTheme.sp(13)
             color: TqTheme.textPrimary
             placeholderTextColor: TqTheme.textMuted
-            selectionColor: TqTheme.accentSoft
-            selectedTextColor: TqTheme.textPrimary
+            selectionColor: TqTheme.selectionBg
+            selectedTextColor: TqTheme.selectionText
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: !TqUiProfile.touchOnly
             background: null

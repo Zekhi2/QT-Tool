@@ -75,6 +75,8 @@ ColumnLayout {
                 font.weight: Font.Medium
                 color: root.enabled ? TqTheme.textPrimary : TqTheme.textDisabled
                 text: Number(root.value).toFixed(root.decimals)
+                selectionColor: TqTheme.selectionBg
+                selectedTextColor: TqTheme.selectionText
                 background: null
                 selectByMouse: !TqUiProfile.touchOnly
                 onEditingFinished: {

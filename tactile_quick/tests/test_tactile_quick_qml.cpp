@@ -111,7 +111,14 @@ int main(int argc, char *argv[]) {
             "    property color accentC: TqTheme.accent\n"
             "    property int fastMs: TqMotion.fast\n"
             "    property bool touch: TqUiProfile.touchOnly\n"
+            "    property bool darkSelectionOk: false\n"
+            "    property bool lightSelectionOk: false\n"
             "    Component.onCompleted: {\n"
+            "        TqTheme.darkMode = true\n"
+            "        darkSelectionOk = (TqTheme.selectionBg !== TqTheme.surface) && (TqTheme.selectionText !== TqTheme.selectionBg)\n"
+            "        TqTheme.darkMode = false\n"
+            "        lightSelectionOk = (TqTheme.selectionBg !== TqTheme.surface) && (TqTheme.selectionText !== TqTheme.selectionBg)\n"
+            "        TqTheme.darkMode = true\n"
             "        TqTheme.uiScale = 1.15\n"
             "        TqTheme.accentPreset = 'teal'\n"
             "        TqMotion.reduceAnimations = true\n"
@@ -127,6 +134,10 @@ int main(int argc, char *argv[]) {
                    QStringLiteral("TqTheme.sp(14) at 1.15x should round to 16"));
             expect(probeObj->property("fastMs").toInt() == 0,
                    QStringLiteral("TqMotion.fast should be 0 when reduceAnimations=true"));
+            expect(probeObj->property("darkSelectionOk").toBool(),
+                   QStringLiteral("TqTheme dark selection tokens must contrast with surface and each other"));
+            expect(probeObj->property("lightSelectionOk").toBool(),
+                   QStringLiteral("TqTheme light selection tokens must contrast with surface and each other"));
         }
     }
 
@@ -279,6 +290,38 @@ int main(int argc, char *argv[]) {
                    QStringLiteral("TqPageTransition page 0 must be visible initially"));
             expect(!ptObj->property("p1Vis").toBool(),
                    QStringLiteral("TqPageTransition page 1 must be hidden initially"));
+        }
+    }
+
+    // 8. Verify TqPillTabs semantic tones & TqFolderTabs ERROR tab instantiation
+    {
+        std::unique_ptr<QObject> tabObj;
+        const QByteArray tabProbe =
+            "import QtQuick\n"
+            "import TactileQuick\n"
+            "Item {\n"
+            "    property bool pillWidthOk: false\n"
+            "    property bool folderWidthOk: false\n"
+            "    TqPillTabs {\n"
+            "        id: pill\n"
+            "        items: [{ label: 'ALL', tone: 'accent' }, { label: 'WARN', tone: 'warn' }, { label: 'ERROR', tone: 'danger' }]\n"
+            "        currentIndex: 2\n"
+            "    }\n"
+            "    TqFolderTabs {\n"
+            "        id: folder\n"
+            "        items: ['ALL', 'INFO', 'WARN', 'ERROR']\n"
+            "        currentIndex: 3\n"
+            "    }\n"
+            "    Component.onCompleted: {\n"
+            "        pillWidthOk = pill.implicitWidth >= 180\n"
+            "        folderWidthOk = folder.implicitWidth >= 220\n"
+            "    }\n"
+            "}\n";
+        if (instantiateProbe(engine, "qrc:/test/TabsProbe.qml", tabProbe, tabObj)) {
+            expect(tabObj->property("pillWidthOk").toBool(),
+                   QStringLiteral("TqPillTabs should size cleanly for tone items"));
+            expect(tabObj->property("folderWidthOk").toBool(),
+                   QStringLiteral("TqFolderTabs should size cleanly for ERROR tab"));
         }
     }
 

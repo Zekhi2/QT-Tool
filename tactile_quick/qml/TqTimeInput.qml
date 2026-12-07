@@ -61,6 +61,9 @@ Rectangle {
             font.weight: Font.DemiBold
             color: TqTheme.textPrimary
             text: root.pad2(root.hour)
+            selectionColor: TqTheme.selectionBg
+            selectedTextColor: TqTheme.selectionText
+            selectByMouse: !TqUiProfile.touchOnly
             validator: IntValidator { bottom: 0; top: 23 }
             background: null
             onEditingFinished: {
@@ -92,6 +95,9 @@ Rectangle {
             font.weight: Font.DemiBold
             color: TqTheme.textPrimary
             text: root.pad2(root.minute)
+            selectionColor: TqTheme.selectionBg
+            selectedTextColor: TqTheme.selectionText
+            selectByMouse: !TqUiProfile.touchOnly
             validator: IntValidator { bottom: 0; top: 59 }
             background: null
             onEditingFinished: {

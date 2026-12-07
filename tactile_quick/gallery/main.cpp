@@ -3,6 +3,7 @@
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QFile>
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
@@ -68,9 +69,11 @@ int main(int argc, char *argv[]) {
     QCommandLineOption embeddedOpt(QStringLiteral("embedded"), QStringLiteral("Run in embedded touch profile"));
     QCommandLineOption softwareOpt(QStringLiteral("software"), QStringLiteral("Force software renderer"));
     QCommandLineOption sizeOpt(QStringLiteral("size"), QStringLiteral("Initial window size WxH"), QStringLiteral("WxH"));
+    QCommandLineOption fontFileOpt(QStringLiteral("font-file"), QStringLiteral("Runtime CJK font file (.ttf/.otf/.ttc)"), QStringLiteral("path"));
     parser.addOption(embeddedOpt);
     parser.addOption(softwareOpt);
     parser.addOption(sizeOpt);
+    parser.addOption(fontFileOpt);
     parser.process(app);
 
     const bool embeddedMode = parser.isSet(embeddedOpt);
@@ -80,36 +83,56 @@ int main(int argc, char *argv[]) {
         parseSizeArg(parser.value(sizeOpt), &initialWidth, &initialHeight);
     }
 
+    QStringList customFontFamilies;
+    QString customFontPath = parser.value(fontFileOpt).trimmed();
+    if (customFontPath.isEmpty()) {
+        customFontPath = qEnvironmentVariable("TQ_FONT_FILE").trimmed();
+    }
+    if (!customFontPath.isEmpty() && QFile::exists(customFontPath)) {
+        const int fontId = QFontDatabase::addApplicationFont(customFontPath);
+        if (fontId >= 0) {
+            customFontFamilies = QFontDatabase::applicationFontFamilies(fontId);
+        }
+    }
+
     const QStringList installedFonts = QFontDatabase::families();
 #if defined(Q_OS_WIN)
-    const QString uiFont = pickInstalledFont(
-        installedFonts,
-        {
-            QStringLiteral("Microsoft YaHei UI"),
-            QStringLiteral("Microsoft YaHei"),
-            QStringLiteral("Segoe UI"),
-        },
-        QStringLiteral("Microsoft YaHei UI"));
-    const QStringList cjkFallback = {
-        QStringLiteral("Microsoft YaHei UI"),
-        QStringLiteral("Microsoft YaHei"),
-    };
+    const QString uiFont = !customFontFamilies.isEmpty()
+        ? customFontFamilies.first()
+        : pickInstalledFont(
+            installedFonts,
+            {
+                QStringLiteral("Microsoft YaHei UI"),
+                QStringLiteral("Microsoft YaHei"),
+                QStringLiteral("Segoe UI"),
+            },
+            QStringLiteral("Microsoft YaHei UI"));
+    QStringList cjkFallback = customFontFamilies;
+    cjkFallback << QStringLiteral("Microsoft YaHei UI") << QStringLiteral("Microsoft YaHei");
     QFont::insertSubstitutions(QStringLiteral("Roboto"), cjkFallback);
     QFont::insertSubstitutions(QStringLiteral("Segoe UI"), cjkFallback);
+    const QString monoDefault = QStringLiteral("Consolas");
 #else
-    const QString uiFont = pickInstalledFont(
-        installedFonts,
-        {
-            QStringLiteral("Noto Sans SC"),
-            QStringLiteral("WenQuanYi Micro Hei"),
-            QStringLiteral("DejaVu Sans"),
-        },
-        QStringLiteral("Noto Sans SC"));
-    const QStringList cjkFallback = {
-        QStringLiteral("Noto Sans SC"),
-        QStringLiteral("DejaVu Sans"),
-    };
+    const QString uiFont = !customFontFamilies.isEmpty()
+        ? customFontFamilies.first()
+        : pickInstalledFont(
+            installedFonts,
+            {
+                QStringLiteral("Noto Sans CJK SC"),
+                QStringLiteral("Noto Sans SC"),
+                QStringLiteral("Source Han Sans SC"),
+                QStringLiteral("WenQuanYi Micro Hei"),
+                QStringLiteral("DejaVu Sans"),
+            },
+            QStringLiteral("Noto Sans CJK SC"));
+    QStringList cjkFallback = customFontFamilies;
+    cjkFallback << QStringLiteral("Noto Sans CJK SC")
+                << QStringLiteral("Noto Sans SC")
+                << QStringLiteral("Source Han Sans SC")
+                << QStringLiteral("WenQuanYi Micro Hei")
+                << QStringLiteral("DejaVu Sans");
     QFont::insertSubstitutions(QStringLiteral("Roboto"), cjkFallback);
+    const QString monoDefault = QStringLiteral("monospace");
 #endif
 
     const QString monoFont = pickInstalledFont(
@@ -119,8 +142,9 @@ int main(int argc, char *argv[]) {
             QStringLiteral("Cascadia Mono"),
             QStringLiteral("Consolas"),
             QStringLiteral("DejaVu Sans Mono"),
+            QStringLiteral("Liberation Mono"),
         },
-        QStringLiteral("Consolas"));
+        monoDefault);
 
     QFont::insertSubstitutions(uiFont, cjkFallback);
     QFont::insertSubstitutions(monoFont, cjkFallback);

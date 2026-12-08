@@ -199,6 +199,7 @@ Item {
 
         T.AbstractButton {
             id: jumpBtn
+            objectName: "streamJumpButton"
             anchors.fill: parent
             hoverEnabled: TqUiProfile.hasHover
             Accessible.role: Accessible.Button

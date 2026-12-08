@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.19)
 
 option(TACTILE_QUICK_BUILD_GALLERY "Build standalone TactileQuickGallery showcase app" ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 QuickTest)
 qt_standard_project_setup(REQUIRES 6.5)
 
 set(TQ_QML_FILES
@@ -123,5 +123,24 @@ if(MSVC)
 endif()
 add_test(NAME TactileQuickQmlTests COMMAND test_tactile_quick_qml)
 set_tests_properties(TactileQuickQmlTests PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+)
+
+add_executable(test_tactile_quick_interactions tests/test_tactile_quick_interactions.cpp)
+target_link_libraries(test_tactile_quick_interactions PRIVATE
+    tactile_quick
+    tactile_quickplugin
+    Qt6::Quick
+    Qt6::QuickControls2
+    Qt6::QuickTest
+)
+target_compile_definitions(test_tactile_quick_interactions PRIVATE
+    QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/qml"
+)
+if(MSVC)
+    target_compile_options(test_tactile_quick_interactions PRIVATE /utf-8 /W4)
+endif()
+add_test(NAME TactileQuickInteractionTests COMMAND test_tactile_quick_interactions)
+set_tests_properties(TactileQuickInteractionTests PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
 )

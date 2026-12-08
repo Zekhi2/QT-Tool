@@ -17,6 +17,31 @@ Item {
     property real _contentOpacity: 1.0
     property bool snapshotDuringTransition: !TqUiProfile.softwareRenderer
 
+    onActiveFocusChanged: {
+        if (activeFocus) focusScope.forceActiveFocus()
+    }
+
+    function _isInsideBox(item) {
+        var cur = item
+        while (cur) {
+            if (cur === box) return true
+            cur = cur.parent
+        }
+        return false
+    }
+
+    Connections {
+        target: stack.Window.window
+        enabled: stack.active && stack.Window.window !== null
+        function onActiveFocusItemChanged() {
+            if (!stack.active || TqOverlayManager.topPriority > 500) return
+            var cur = stack.Window.activeFocusItem
+            if (cur && !stack._isInsideBox(cur)) {
+                stack._cycleFocus(false)
+            }
+        }
+    }
+
     function _syncOverlayRegistration(prevItem) {
         if (active) {
             stack.z = TqOverlayManager.registerOverlay(_overlayId, stack, function() { stack.pop() }, 500, prevItem)
@@ -139,10 +164,15 @@ Item {
     visible: active || scrim.opacity > 0.01
     z: 900
 
+    readonly property bool _canSnapshot: snapshotDuringTransition
+                                         && !TqUiProfile.softwareRenderer
+                                         && GraphicsInfo.api !== GraphicsInfo.Software
+                                         && GraphicsInfo.api !== GraphicsInfo.Unknown
+
     ParallelAnimation {
         id: slideInAnim
         onRunningChanged: {
-            if (stack.snapshotDuringTransition && !TqUiProfile.softwareRenderer) {
+            if (stack._canSnapshot) {
                 box.layer.enabled = running
             } else if (box.layer.enabled) {
                 box.layer.enabled = false

@@ -9,6 +9,7 @@ QtObject {
     property bool keyboardNavActive: false
 
     readonly property int activeCount: _entries.length
+    readonly property int topPriority: _entries.length > 0 ? _entries[_entries.length - 1].priority : -1
     readonly property bool hasBlockingOverlay: {
         for (var i = 0; i < _entries.length; ++i) {
             if (_entries[i].priority >= 400) return true
@@ -58,13 +59,25 @@ QtObject {
             }
         }
         _entries = next
-        if (removed && removed.prevFocus && !hasBlockingOverlay) {
-            try {
-                if (removed.prevFocus.visible && removed.prevFocus.enabled) {
-                    removed.prevFocus.forceActiveFocus()
+        if (removed && topPriority <= removed.priority) {
+            var restored = false
+            if (removed.prevFocus) {
+                try {
+                    if (removed.prevFocus.visible && removed.prevFocus.enabled) {
+                        removed.prevFocus.forceActiveFocus()
+                        restored = true
+                    }
+                } catch (e) {
+                    // Target may have been destroyed while overlay was open
                 }
-            } catch (e) {
-                // Target may have been destroyed while overlay was open
+            }
+            if (!restored && _entries.length > 0) {
+                var topEntry = _entries[_entries.length - 1]
+                if (topEntry && topEntry.item) {
+                    try {
+                        topEntry.item.forceActiveFocus()
+                    } catch (e2) {}
+                }
             }
         }
     }

@@ -191,8 +191,8 @@ QtObject {
     readonly property int radiusLg: 14
     readonly property int radiusPill: 999
 
-    property string fontFamily: "Microsoft YaHei UI"
-    property string monoFontFamily: "JetBrains Mono"
+    property string fontFamily: Qt.platform.os === "windows" ? "Microsoft YaHei UI" : "Noto Sans CJK SC"
+    property string monoFontFamily: Qt.platform.os === "windows" ? "JetBrains Mono" : "DejaVu Sans Mono"
 
     // Motion aliases (follow TqMotion.reduceAnimations)
     readonly property int animFast: TqMotion.fast

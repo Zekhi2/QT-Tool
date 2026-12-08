@@ -8,13 +8,19 @@
 namespace Edge {
 
 DaemonServer::DaemonServer(const QString &socketName, int pollIntervalMs, QObject *parent)
-    : QObject(parent), m_socketName(socketName) {
+    : DaemonServer(socketName, pollIntervalMs, DaemonOptions{}, parent) {}
+
+DaemonServer::DaemonServer(const QString &socketName, int pollIntervalMs, const DaemonOptions &options, QObject *parent)
+    : QObject(parent), m_socketName(socketName), m_options(options) {
     m_config.pollIntervalMs = qBound(200, pollIntervalMs, 5000);
+    m_hwBus.setMode(m_options.busMode);
     initDeviceState();
 
     connect(&m_server, &QLocalServer::newConnection, this, &DaemonServer::onNewConnection);
     connect(&m_telemetryTimer, &QTimer::timeout, this, &DaemonServer::onTelemetryTick);
     connect(&m_busTimer, &QTimer::timeout, this, &DaemonServer::onBusTick);
+    connect(&m_hwBus, &HardwareBusManager::frameReceived, this, &DaemonServer::onHardwareFrameReceived);
+    connect(&m_hwBus, &HardwareBusManager::busError, this, &DaemonServer::onHardwareBusError);
 }
 
 DaemonServer::~DaemonServer() {
@@ -48,6 +54,7 @@ bool DaemonServer::start() {
     if (!m_server.listen(m_socketName)) {
         return false;
     }
+    openHardwareChannels();
     m_telemetryTimer.start(m_config.pollIntervalMs);
     m_busTimer.start(350);
     emitLog(QStringLiteral("INFO"), QStringLiteral("daemon"),
@@ -55,9 +62,56 @@ bool DaemonServer::start() {
     return true;
 }
 
+void DaemonServer::openHardwareChannels() {
+    if (m_options.busMode == HardwareBusManager::BusMode::Simulated) {
+        emitLog(QStringLiteral("INFO"), QStringLiteral("bus"),
+                QStringLiteral("Bus backend: simulated (forced by configuration)"));
+        return;
+    }
+
+    int hwCount = 0;
+    for (const QString &iface : m_options.canInterfaces) {
+        const QString chId = iface.trimmed();
+        if (chId.isEmpty()) continue;
+        const bool ok = m_hwBus.openCanChannel(chId);
+        if (ok) {
+            ++hwCount;
+            emitLog(QStringLiteral("INFO"), chId,
+                    QStringLiteral("SocketCAN hardware channel attached"));
+        } else if (m_options.busMode == HardwareBusManager::BusMode::Hardware) {
+            for (auto &ch : m_busChannels) {
+                if (ch.id == chId) ch.online = false;
+            }
+            emitLog(QStringLiteral("WARN"), chId,
+                    QStringLiteral("SocketCAN unavailable in strict hardware mode; channel marked offline"));
+        }
+    }
+
+    if (!m_options.uartDevice.trimmed().isEmpty()) {
+        const bool ok = m_hwBus.openUartChannel(QStringLiteral("uart1"), m_options.uartDevice.trimmed(), m_config.uart1Baud);
+        if (ok) {
+            ++hwCount;
+            emitLog(QStringLiteral("INFO"), QStringLiteral("uart1"),
+                    QStringLiteral("UART hardware channel attached (%1 @ %2)").arg(m_options.uartDevice).arg(m_config.uart1Baud));
+        } else if (m_options.busMode == HardwareBusManager::BusMode::Hardware) {
+            for (auto &ch : m_busChannels) {
+                if (ch.id == QStringLiteral("uart1")) ch.online = false;
+            }
+            emitLog(QStringLiteral("WARN"), QStringLiteral("uart1"),
+                    QStringLiteral("UART device %1 unavailable in strict hardware mode; channel marked offline").arg(m_options.uartDevice));
+        }
+    }
+
+    if (hwCount == 0 && m_options.busMode == HardwareBusManager::BusMode::Auto) {
+        emitLog(QStringLiteral("INFO"), QStringLiteral("bus"),
+                QStringLiteral("No Linux SocketCAN/UART hardware detected; falling back to simulated bus"));
+    }
+}
+
 void DaemonServer::stop() {
     m_telemetryTimer.stop();
     m_busTimer.stop();
+    m_hwBus.closeAll();
     const auto sockets = m_clients.keys();
     for (QLocalSocket *sock : sockets) {
         sock->disconnectFromServer();
@@ -171,13 +225,13 @@ void DaemonServer::onTelemetryTick() {
 }
 
 void DaemonServer::onBusTick() {
-    if (m_busChannels.isEmpty()) {
+    if (m_busChannels.isEmpty() || m_options.busMode == HardwareBusManager::BusMode::Hardware) {
         return;
     }
     ++m_frameSeq;
     const int idx = static_cast<int>(m_frameSeq % static_cast<quint64>(m_busChannels.size()));
     BusChannelInfo &ch = m_busChannels[idx];
-    if (!ch.online) {
+    if (!ch.online || m_hwBus.isHardwareBacked(ch.id)) {
         return;
     }
 
@@ -213,6 +267,28 @@ void DaemonServer::onBusTick() {
     if (!m_clients.isEmpty()) {
         broadcast(QStringLiteral("bus_frame"), Protocol::toJson(frame));
     }
+}
+
+void DaemonServer::onHardwareFrameReceived(const BusFrame &frame) {
+    for (auto &ch : m_busChannels) {
+        if (ch.id == frame.channelId) {
+            ++ch.rxCount;
+            break;
+        }
+    }
+    if (!m_clients.isEmpty()) {
+        broadcast(QStringLiteral("bus_frame"), Protocol::toJson(frame));
+    }
+}
+
+void DaemonServer::onHardwareBusError(const QString &channelId, const QString &message) {
+    for (auto &ch : m_busChannels) {
+        if (ch.id == channelId) {
+            ++ch.errCount;
+            break;
+        }
+    }
+    emitLog(QStringLiteral("WARN"), channelId, message);
 }
 
 void DaemonServer::broadcast(const QString &type, const QJsonObject &body) {
@@ -313,6 +389,7 @@ CommandReply DaemonServer::executeCommand(const CommandRequest &req) {
     if (req.action == QStringLiteral("send_test_frame")) {
         const QString chId = req.params.value(QStringLiteral("channelId")).toString(QStringLiteral("can0"));
         const QString payloadHex = req.params.value(QStringLiteral("payloadHex")).toString(QStringLiteral("AA 55 01 02 03 04 05 06")).trimmed();
+        const QString reqFrameId = req.params.value(QStringLiteral("frameId")).toString().trimmed();
         for (auto &ch : m_busChannels) {
             if (ch.id == chId) {
                 if (!ch.online) {
@@ -320,14 +397,45 @@ CommandReply DaemonServer::executeCommand(const CommandRequest &req) {
                     rep.message = QStringLiteral("通道 %1 离线").arg(chId);
                     return rep;
                 }
+                const QString effectiveFrameId = !reqFrameId.isEmpty()
+                    ? reqFrameId
+                    : (ch.protocol == QStringLiteral("CAN-FD") ? QStringLiteral("0x7DF") : QStringLiteral("TEST"));
+                QString normalizedPayload = payloadHex;
+                int dlc = payloadHex.split(QLatin1Char(' '), Qt::SkipEmptyParts).size();
+
+                if (m_hwBus.isHardwareBacked(chId)) {
+                    QByteArray rawPayload;
+                    if (!HardwareBusManager::parseHexPayload(payloadHex, &rawPayload)) {
+                        rep.ok = false;
+                        rep.message = QStringLiteral("十六进制负载格式无效: %1").arg(payloadHex);
+                        return rep;
+                    }
+                    quint32 canId = 0x7DFu;
+                    if (ch.protocol == QStringLiteral("CAN-FD") && !HardwareBusManager::parseCanId(effectiveFrameId, &canId)) {
+                        rep.ok = false;
+                        rep.message = QStringLiteral("CAN 帧 ID 格式无效: %1").arg(effectiveFrameId);
+                        return rep;
+                    }
+                    QString hwErr;
+                    if (!m_hwBus.sendFrame(chId, canId, rawPayload, &hwErr)) {
+                        ++ch.errCount;
+                        emitLog(QStringLiteral("WARN"), chId, QStringLiteral("TX 失败: %1").arg(hwErr));
+                        rep.ok = false;
+                        rep.message = QStringLiteral("硬件发送失败: %1").arg(hwErr);
+                        return rep;
+                    }
+                    normalizedPayload = HardwareBusManager::formatHexPayload(rawPayload);
+                    dlc = rawPayload.size();
+                }
+
                 ++ch.txCount;
                 BusFrame frame;
                 frame.tsMs = QDateTime::currentMSecsSinceEpoch();
                 frame.channelId = chId;
                 frame.direction = QStringLiteral("TX");
-                frame.frameId = ch.protocol == QStringLiteral("CAN-FD") ? QStringLiteral("0x7DF") : QStringLiteral("TEST");
-                frame.payloadHex = payloadHex;
-                frame.dlc = payloadHex.split(QLatin1Char(' '), Qt::SkipEmptyParts).size();
+                frame.frameId = effectiveFrameId;
+                frame.payloadHex = normalizedPayload;
+                frame.dlc = dlc;
                 broadcast(QStringLiteral("bus_frame"), Protocol::toJson(frame));
                 emitLog(QStringLiteral("INFO"), chId, QStringLiteral("TX %1 [%2]").arg(frame.frameId, frame.payloadHex));
                 rep.ok = true;
@@ -401,6 +509,9 @@ CommandReply DaemonServer::executeCommand(const CommandRequest &req) {
         for (auto &ch : m_busChannels) {
             if (ch.id == QStringLiteral("can0")) ch.baudRate = m_config.can0Bitrate;
             if (ch.id == QStringLiteral("uart1")) ch.baudRate = m_config.uart1Baud;
+        }
+        if (m_hwBus.isHardwareBacked(QStringLiteral("uart1")) && !m_options.uartDevice.trimmed().isEmpty()) {
+            m_hwBus.openUartChannel(QStringLiteral("uart1"), m_options.uartDevice.trimmed(), m_config.uart1Baud);
         }
         rep.ok = true;
         rep.message = QStringLiteral("配置已下发并生效");

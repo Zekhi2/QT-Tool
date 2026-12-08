@@ -23,6 +23,8 @@ target_include_directories(edge_protocol PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/prot
 add_library(edge_daemon_lib STATIC
     daemon/SystemCollector.h
     daemon/SystemCollector.cpp
+    daemon/HardwareBus.h
+    daemon/HardwareBus.cpp
     daemon/DaemonServer.h
     daemon/DaemonServer.cpp
 )

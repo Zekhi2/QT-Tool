@@ -1,5 +1,6 @@
 #include "DaemonServer.h"
 #include "EdgeProtocol.h"
+#include "HardwareBus.h"
 #include "IpcClient.h"
 
 #include <QCoreApplication>
@@ -126,6 +127,77 @@ void testDaemonClientIpcAndReconnect() {
     server.stop();
 }
 
+void testHardwareBusParsingAndFallback() {
+    using Edge::HardwareBusManager;
+
+    expect(HardwareBusManager::parseMode(QStringLiteral("auto")) == HardwareBusManager::BusMode::Auto, "parseMode auto");
+    expect(HardwareBusManager::parseMode(QStringLiteral("sim")) == HardwareBusManager::BusMode::Simulated, "parseMode sim");
+    expect(HardwareBusManager::parseMode(QStringLiteral("Simulated")) == HardwareBusManager::BusMode::Simulated, "parseMode Simulated");
+    expect(HardwareBusManager::parseMode(QStringLiteral("hw")) == HardwareBusManager::BusMode::Hardware, "parseMode hw");
+    expect(HardwareBusManager::parseMode(QStringLiteral("HARDWARE")) == HardwareBusManager::BusMode::Hardware, "parseMode HARDWARE");
+    expect(HardwareBusManager::parseMode(QStringLiteral("unknown")) == HardwareBusManager::BusMode::Auto, "parseMode unknown -> Auto");
+
+    QByteArray out;
+    expect(HardwareBusManager::parseHexPayload(QStringLiteral("AA 55 01 0f"), &out) && out.size() == 4
+               && static_cast<unsigned char>(out[0]) == 0xAA && static_cast<unsigned char>(out[3]) == 0x0F,
+           "parseHexPayload space-separated");
+    expect(HardwareBusManager::parseHexPayload(QStringLiteral("0xDE,0xAD"), &out) && out.size() == 2
+               && static_cast<unsigned char>(out[0]) == 0xDE && static_cast<unsigned char>(out[1]) == 0xAD,
+           "parseHexPayload 0x comma-separated");
+    expect(HardwareBusManager::parseHexPayload(QStringLiteral("01020304"), &out) && out.size() == 4
+               && static_cast<unsigned char>(out[3]) == 0x04,
+           "parseHexPayload continuous hex");
+    expect(!HardwareBusManager::parseHexPayload(QStringLiteral(""), &out), "parseHexPayload empty rejected");
+    expect(!HardwareBusManager::parseHexPayload(QStringLiteral("ZZ"), &out), "parseHexPayload invalid hex rejected");
+    expect(!HardwareBusManager::parseHexPayload(QStringLiteral("123"), &out), "parseHexPayload odd-length continuous rejected");
+
+    const QByteArray sampleBytes = QByteArray::fromHex("AA55010F");
+    expect(HardwareBusManager::formatHexPayload(sampleBytes) == QStringLiteral("AA 55 01 0F"),
+           "formatHexPayload upper-case spaced round-trip");
+
+    quint32 canId = 0;
+    expect(HardwareBusManager::parseCanId(QStringLiteral("0x7DF"), &canId) && canId == 0x7DFu, "parseCanId hex 0x7DF");
+    expect(HardwareBusManager::parseCanId(QStringLiteral("18FEF100"), &canId) && canId == 0x18FEF100u, "parseCanId extended hex");
+    expect(HardwareBusManager::parseCanId(QStringLiteral("256"), &canId) && canId == 256u, "parseCanId decimal");
+    expect(!HardwareBusManager::parseCanId(QStringLiteral("0x20000000"), &canId), "parseCanId out of 29-bit range rejected");
+
+    // Simulated mode refuses hardware opens and emits no busError
+    HardwareBusManager bus;
+    int errorCount = 0;
+    QObject::connect(&bus, &HardwareBusManager::busError, [&](const QString &, const QString &) { ++errorCount; });
+    bus.setMode(HardwareBusManager::BusMode::Simulated);
+    expect(!bus.openCanChannel(QStringLiteral("can0")), "Simulated mode must not open CAN");
+    expect(!bus.openUartChannel(QStringLiteral("uart1"), QStringLiteral("/dev/ttyS1"), 115200), "Simulated mode must not open UART");
+    expect(errorCount == 0, "Simulated mode must not emit busError");
+
+    // Auto mode fails gracefully on nonexistent hardware without emitting busError
+    bus.setMode(HardwareBusManager::BusMode::Auto);
+    expect(!bus.openCanChannel(QStringLiteral("nonexistent_can99")), "Auto mode returns false on nonexistent CAN");
+    expect(!bus.openUartChannel(QStringLiteral("uart1"), QStringLiteral("/dev/nonexistent_tty99"), 115200),
+           "Auto mode returns false on nonexistent UART");
+    expect(errorCount == 0, "Auto mode graceful fallback must not emit busError");
+    expect(!bus.isHardwareBacked(QStringLiteral("can0")), "non-opened channel not hardware-backed");
+
+    // Hardware mode emits busError when target cannot be opened
+    bus.setMode(HardwareBusManager::BusMode::Hardware);
+    expect(!bus.openCanChannel(QStringLiteral("nonexistent_can99")), "Hardware mode returns false on nonexistent CAN");
+    expect(errorCount == 1, "Hardware mode emits busError on failed CAN open");
+    expect(!bus.openUartChannel(QStringLiteral("uart1"), QStringLiteral("/dev/nonexistent_tty99"), 115200),
+           "Hardware mode returns false on nonexistent UART");
+    expect(errorCount == 2, "Hardware mode emits busError on failed UART open");
+
+    // DaemonServer in Auto mode falls back cleanly when no physical interfaces exist
+    const QString sockName = QStringLiteral("edge_hw_auto_%1").arg(QUuid::createUuid().toString(QUuid::Id128));
+    Edge::DaemonOptions opts;
+    opts.busMode = HardwareBusManager::BusMode::Auto;
+    opts.canInterfaces = {QStringLiteral("nonexistent_can99")};
+    opts.uartDevice = QStringLiteral("/dev/nonexistent_tty99");
+    Edge::DaemonServer server(sockName, 200, opts);
+    expect(server.start(), "DaemonServer Auto mode starts cleanly without physical hardware");
+    expect(!server.isChannelHardwareBacked(QStringLiteral("can0")), "DaemonServer Auto fallback leaves can0 simulated");
+    server.stop();
+}
+
 } // namespace
 
 int main(int argc, char *argv[]) {
@@ -133,6 +205,7 @@ int main(int argc, char *argv[]) {
 
     testProtocolRoundTrip();
     testDaemonClientIpcAndReconnect();
+    testHardwareBusParsingAndFallback();
 
     if (g_failures > 0) {
         std::cerr << g_failures << " test(s) failed." << std::endl;
